@@ -24,12 +24,12 @@ function OverviewPage() {
   const { settings, orders, dishes } = useAdminData()
   const { saveSettings, patchDish, mode, backend, reload } = useAdmin()
   const now = useNow()
-  const [greeting, setGreeting] = useState("Hello")
+  const [greeting, setGreeting] = useState("Olá")
   const [importing, setImporting] = useState(false)
   useEffect(() => {
     const h = new Date().getHours()
     // eslint-disable-next-line react-hooks/set-state-in-effect -- greeting depends on the visitor clock, known only after hydration
-    setGreeting(h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening")
+    setGreeting(h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite")
   }, [])
 
   const date = new Date(now)
@@ -59,8 +59,8 @@ function OverviewPage() {
         <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-ink p-6 text-paper sm:flex-row sm:items-center">
           <Sparkles className="size-6 shrink-0" />
           <div className="flex-1">
-            <p className="font-medium">Your menu is empty.</p>
-            <p className="text-sm text-paper/70">Start from the sample restaurant and edit it, or add your own dishes from scratch.</p>
+            <p className="font-medium">Seu cardápio está vazio.</p>
+            <p className="text-sm text-paper/70">Comece pelo restaurante de exemplo e edite, ou cadastre seus pratos do zero.</p>
           </div>
           <button
             type="button"
@@ -69,7 +69,7 @@ function OverviewPage() {
               setImporting(true)
               const res = await backend.importSampleMenu()
               if (res.ok) {
-                toast.success("Sample menu imported")
+                toast.success("Cardápio de exemplo importado")
                 await reload()
               } else toast.error(res.message)
               setImporting(false)
@@ -77,7 +77,7 @@ function OverviewPage() {
             className="inline-flex h-11 items-center gap-2 rounded-full bg-paper px-5 text-sm font-medium text-ink"
           >
             {importing ? <Loader2 className="size-4 animate-spin" /> : null}
-            Import sample menu
+            Importar cardápio de exemplo
           </button>
         </div>
       ) : null}
@@ -85,27 +85,27 @@ function OverviewPage() {
       {/* Ordering switch */}
       <div className="mt-6 flex items-center gap-4 rounded-3xl bg-paper p-5 ring-1 ring-ink/8">
         <div className="flex-1">
-          <p className="font-medium">Online ordering</p>
+          <p className="font-medium">Pedidos online</p>
           <p className="text-sm text-ink-soft">
             {settings.orderingEnabled
-              ? "Customers can order from the website during opening hours."
-              : "Paused. The menu is still visible, but nobody can check out."}
+              ? "Clientes podem pedir pelo site no horário de funcionamento."
+              : "Pausado. O cardápio continua visível, mas ninguém consegue finalizar."}
           </p>
         </div>
         <Switch
           checked={settings.orderingEnabled}
           onCheckedChange={(v) => void saveSettings({ ...settings, orderingEnabled: v })}
-          aria-label="Online ordering"
+          aria-label="Pedidos online"
         />
       </div>
 
       {/* Numbers */}
       <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { label: "Needs accepting", value: counts.new, href: "/admin/orders", strong: counts.new > 0 },
-          { label: "In the kitchen", value: counts.kitchen, href: "/admin/orders" },
-          { label: "Ready to hand over", value: counts.ready, href: "/admin/orders" },
-          { label: "Today's orders", value: `${todays.length} · ${fmt(todays.reduce((n, o) => n + o.totalCents, 0))}` },
+          { label: "Aguardando aceite", value: counts.new, href: "/admin/orders", strong: counts.new > 0 },
+          { label: "Na cozinha", value: counts.kitchen, href: "/admin/orders" },
+          { label: "Prontos para entregar", value: counts.ready, href: "/admin/orders" },
+          { label: "Pedidos de hoje", value: `${todays.length} · ${fmt(todays.reduce((n, o) => n + o.totalCents, 0))}` },
         ].map((s) => (
           <div key={s.label} className={s.strong ? "rounded-3xl bg-brand p-5 text-white" : "rounded-3xl bg-paper p-5 ring-1 ring-ink/8"}>
             <dt className={s.strong ? "text-sm text-white/85" : "text-sm text-ink-soft"}>{s.label}</dt>
@@ -118,14 +118,14 @@ function OverviewPage() {
         {/* Active orders */}
         <section className="rounded-3xl bg-paper p-5 ring-1 ring-ink/8 sm:p-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl">Active orders</h2>
+            <h2 className="font-display text-2xl">Pedidos em andamento</h2>
             <Link href="/admin/orders" className="inline-flex items-center gap-1 text-sm font-medium">
-              All orders <ArrowRight className="size-4" />
+              Todos os pedidos <ArrowRight className="size-4" />
             </Link>
           </div>
           {active.length === 0 ? (
             <p className="mt-6 rounded-2xl bg-bone px-5 py-8 text-center text-sm text-ink-soft">
-              Nothing on the pass. {mode === "demo" ? "Place a demo order on the website to try the flow." : "New orders will appear here."}
+              Nenhum pedido agora. {mode === "demo" ? "Faça um pedido de teste no site para experimentar." : "Novos pedidos aparecem aqui."}
             </p>
           ) : (
             <ul className="mt-4 divide-y divide-line">
@@ -136,7 +136,7 @@ function OverviewPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{o.customerName}</span>
                       <span className="block truncate text-xs text-ink-soft">
-                        {o.fulfillment === "delivery" ? "Delivery" : "Pickup"} · {o.requestedTime ? `for ${o.requestedTime}` : timeAgo(o.createdAt, now)}
+                        {o.fulfillment === "delivery" ? "Entrega" : "Retirada"} · {o.requestedTime ? `para ${o.requestedTime}` : timeAgo(o.createdAt, now)}
                       </span>
                     </span>
                     <StatusBadge status={o.status} />
@@ -150,17 +150,17 @@ function OverviewPage() {
         {/* Menu health */}
         <section className="rounded-3xl bg-paper p-5 ring-1 ring-ink/8 sm:p-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl">Menu</h2>
+            <h2 className="font-display text-2xl">Cardápio</h2>
             <Link href="/admin/menu" className="inline-flex items-center gap-1 text-sm font-medium">
-              Edit menu <ArrowRight className="size-4" />
+              Editar cardápio <ArrowRight className="size-4" />
             </Link>
           </div>
           <p className="mt-1 text-sm text-ink-soft">
-            {dishes.length} dishes · {showcase.length} in the homepage showcase
+            {dishes.length} pratos · {showcase.length} em destaque na página inicial
           </p>
-          <h3 className="eyebrow mt-6 text-ink-soft">Sold out</h3>
+          <h3 className="eyebrow mt-6 text-ink-soft">Esgotados</h3>
           {soldOut.length === 0 ? (
-            <p className="mt-2 text-sm text-ink-soft">Everything is available.</p>
+            <p className="mt-2 text-sm text-ink-soft">Tudo disponível.</p>
           ) : (
             <ul className="mt-2 space-y-2">
               {soldOut.map((d) => (
@@ -168,10 +168,10 @@ function OverviewPage() {
                   <span className="flex-1 truncate font-medium">{d.name}</span>
                   <button
                     type="button"
-                    onClick={() => void patchDish(d, { available: true }).then((r) => r.ok && toast.success(`${d.name} is back on`))}
+                    onClick={() => void patchDish(d, { available: true }).then((r) => r.ok && toast.success(`${d.name} voltou ao cardápio`))}
                     className="h-8 rounded-full px-3 text-xs font-medium ring-1 ring-ink/15 hover:bg-ink hover:text-paper"
                   >
-                    Back on
+                    Voltar
                   </button>
                 </li>
               ))}
@@ -180,7 +180,7 @@ function OverviewPage() {
           {noPhoto.length ? (
             <p className="mt-6 flex items-center gap-2 rounded-2xl bg-bone px-4 py-3 text-sm">
               <ImageOff className="size-4 text-ink-soft" />
-              {noPhoto.length} {noPhoto.length === 1 ? "dish has" : "dishes have"} no photo yet.
+              {noPhoto.length} {noPhoto.length === 1 ? "prato ainda está" : "pratos ainda estão"} sem foto.
             </p>
           ) : null}
         </section>

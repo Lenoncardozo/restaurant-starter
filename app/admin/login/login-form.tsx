@@ -9,11 +9,11 @@ export function LoginForm() {
   return (
     <form action={action} className="mt-6 space-y-4">
       <div>
-        <label htmlFor="email" className="text-sm font-medium">Email</label>
+        <label htmlFor="email" className="text-sm font-medium">E-mail</label>
         <input id="email" name="email" type="email" autoComplete="username" required className="mt-1.5 h-12 w-full rounded-xl bg-bone px-3.5 ring-1 ring-ink/12 focus:ring-2 focus:ring-ink focus:outline-none" />
       </div>
       <div>
-        <label htmlFor="password" className="text-sm font-medium">Password</label>
+        <label htmlFor="password" className="text-sm font-medium">Senha</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required minLength={6} className="mt-1.5 h-12 w-full rounded-xl bg-bone px-3.5 ring-1 ring-ink/12 focus:ring-2 focus:ring-ink focus:outline-none" />
       </div>
       {state?.message ? (
@@ -23,7 +23,7 @@ export function LoginForm() {
       ) : null}
       <button type="submit" disabled={pending} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ink font-medium text-paper disabled:opacity-60">
         {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-        Sign in
+        Entrar
       </button>
     </form>
   )

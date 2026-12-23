@@ -12,8 +12,9 @@ export type PricedOrder = {
 export type PricingError = {
   ok: false
   code: "empty" | "unknown_dish" | "unavailable" | "quantity" | "fulfillment" | "minimum" | "ordering_off"
-  message: string
   dishIds?: string[]
+  /** Set when one dish is over the online quantity limit. */
+  dishName?: string
 }
 
 /**
@@ -30,24 +31,24 @@ export function priceOrder(
   fulfillment: Fulfillment,
 ): PricedOrder | PricingError {
   if (!settings.orderingEnabled) {
-    return { ok: false, code: "ordering_off", message: "Online ordering is paused right now." }
+    return { ok: false, code: "ordering_off" }
   }
   if (fulfillment === "pickup" && !settings.pickupEnabled) {
-    return { ok: false, code: "fulfillment", message: "Pickup isn't available at the moment." }
+    return { ok: false, code: "fulfillment" }
   }
   if (fulfillment === "delivery" && !settings.deliveryEnabled) {
-    return { ok: false, code: "fulfillment", message: "Delivery isn't available at the moment." }
+    return { ok: false, code: "fulfillment" }
   }
 
   // Merge duplicate lines so a client can't sneak past per-line quantity limits.
   const merged = new Map<string, number>()
   for (const line of lines) {
     if (!Number.isInteger(line.quantity) || line.quantity < 1) {
-      return { ok: false, code: "quantity", message: "Each item needs a quantity of at least one." }
+      return { ok: false, code: "quantity" }
     }
     merged.set(line.dishId, (merged.get(line.dishId) ?? 0) + line.quantity)
   }
-  if (merged.size === 0) return { ok: false, code: "empty", message: "Your order is empty." }
+  if (merged.size === 0) return { ok: false, code: "empty" }
 
   const byId = new Map(catalog.map((d) => [d.id, d]))
   const unknown: string[] = []
@@ -68,7 +69,7 @@ export function priceOrder(
       return {
         ok: false,
         code: "quantity",
-        message: `You can order up to ${MAX_QUANTITY} of ${dish.name} online. Call us for larger orders.`,
+        dishName: dish.name,
         dishIds: [dishId],
       }
     }
@@ -85,7 +86,6 @@ export function priceOrder(
     return {
       ok: false,
       code: "unknown_dish",
-      message: "Part of your order is no longer on the menu. Please review your cart.",
       dishIds: unknown,
     }
   }
@@ -93,18 +93,13 @@ export function priceOrder(
     return {
       ok: false,
       code: "unavailable",
-      message: "Something in your order has just sold out. Please review your cart.",
       dishIds: unavailable,
     }
   }
 
   const subtotalCents = items.reduce((sum, i) => sum + i.lineTotalCents, 0)
   if (fulfillment === "delivery" && subtotalCents < settings.deliveryMinimumCents) {
-    return {
-      ok: false,
-      code: "minimum",
-      message: "Your order is below the minimum for delivery.",
-    }
+    return { ok: false, code: "minimum" }
   }
   const deliveryFeeCents = fulfillment === "delivery" ? settings.deliveryFeeCents : 0
   return { ok: true, items, subtotalCents, deliveryFeeCents, totalCents: subtotalCents + deliveryFeeCents }

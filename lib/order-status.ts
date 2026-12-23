@@ -15,12 +15,12 @@ export function canTransition(from: OrderStatus, to: OrderStatus): boolean {
 }
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
-  new: "New",
-  accepted: "Accepted",
-  preparing: "Preparing",
-  ready: "Ready",
-  completed: "Completed",
-  cancelled: "Cancelled",
+  new: "Novo",
+  accepted: "Aceito",
+  preparing: "Em preparo",
+  ready: "Pronto",
+  completed: "Concluído",
+  cancelled: "Cancelado",
 }
 
 /** The single most likely next step, used for the primary button on an order. */

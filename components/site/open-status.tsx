@@ -1,5 +1,6 @@
 "use client"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { useEffect, useState } from "react"
 import { describeStatus, localClock, openStatus } from "@/lib/hours"
 import { useStore } from "@/components/providers/store-provider"
@@ -7,6 +8,7 @@ import { cn } from "@/lib/utils"
 
 /** Live opening status, computed in the browser and refreshed every minute. */
 export function useOpenStatus() {
+  const { t } = useLocale()
   const { settings } = useStore()
   const [now, setNow] = useState<Date | null>(null)
   useEffect(() => {
@@ -18,7 +20,7 @@ export function useOpenStatus() {
   if (!now) return null
   const status = openStatus(settings.hours, now, settings.timezone)
   const today = localClock(now, settings.timezone).day
-  return { status, today, label: describeStatus(status, today) }
+  return { status, today, label: describeStatus(status, today, t.status) }
 }
 
 export function OpenStatus({ className, tone = "light" }: { className?: string; tone?: "light" | "dark" }) {

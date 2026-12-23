@@ -1,5 +1,6 @@
 "use client"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import Link from "next/link"
 import { AlertTriangle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
@@ -11,6 +12,7 @@ import { DishImage } from "./dish-image"
 import { cn } from "@/lib/utils"
 
 export function CartSheet() {
+  const { t } = useLocale()
   const cart = useCart()
   const { settings } = useStore()
   const wide = useMediaQuery("(min-width: 640px)")
@@ -20,6 +22,7 @@ export function CartSheet() {
     <Sheet open={cart.open} onOpenChange={cart.setOpen}>
       <SheetContent
         side={wide ? "right" : "bottom"}
+        closeLabel={t.close}
         className={cn(
           "gap-0 border-0 bg-paper p-0",
           wide ? "w-full sm:max-w-md" : "max-h-[88svh] rounded-t-3xl",
@@ -27,9 +30,9 @@ export function CartSheet() {
       >
         {!wide ? <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-ink/15" /> : null}
         <div className="border-b border-line px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
-          <SheetTitle className="font-display text-2xl font-[420] text-ink">Your order</SheetTitle>
+          <SheetTitle className="font-display text-2xl font-[420] text-ink">{t.cart.title}</SheetTitle>
           <SheetDescription className="text-ink-soft">
-            {cart.count ? `${cart.count} ${cart.count === 1 ? "item" : "items"} · pay on ${settings.deliveryEnabled ? "pickup or delivery" : "pickup"}` : "Nothing here yet."}
+            {cart.count ? t.cart.summary(cart.count, settings.deliveryEnabled) : t.cart.nothing}
           </SheetDescription>
         </div>
 
@@ -39,14 +42,14 @@ export function CartSheet() {
               <div className="mx-auto grid size-16 place-items-center rounded-full bg-bone">
                 <ShoppingBag className="size-6 text-ink-soft" />
               </div>
-              <p className="mt-4 font-display text-xl">Your order is empty</p>
-              <p className="mt-1 text-sm text-ink-soft">Add a few plates from the menu to get started.</p>
+              <p className="mt-4 font-display text-xl">{t.cart.empty}</p>
+              <p className="mt-1 text-sm text-ink-soft">{t.cart.emptyHint}</p>
               <Link
                 href="/#menu"
                 onClick={() => cart.setOpen(false)}
                 className="mt-6 inline-flex h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-paper"
               >
-                Browse the menu
+                {t.cart.browse}
               </Link>
             </div>
           </div>
@@ -63,7 +66,7 @@ export function CartSheet() {
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-3">
-                      <p className="truncate font-medium text-ink">{line.dish?.name ?? "Removed dish"}</p>
+                      <p className="truncate font-medium text-ink">{line.dish?.name ?? t.cart.removed}</p>
                       {!line.problem && line.dish ? (
                         <p className="tabular ml-auto shrink-0 text-sm font-medium">
                           {fmt(line.dish.priceCents * line.quantity)}
@@ -73,10 +76,10 @@ export function CartSheet() {
                     {line.problem ? (
                       <p className="mt-1 flex items-center gap-1.5 text-sm text-brand">
                         <AlertTriangle className="size-3.5" />
-                        {line.problem === "removed" ? "No longer on the menu" : "Sold out — remove to continue"}
+                        {line.problem === "removed" ? t.cart.noLonger : t.cart.soldOutRemove}
                       </p>
                     ) : (
-                      <p className="tabular text-sm text-ink-soft">{fmt(line.dish!.priceCents)} each</p>
+                      <p className="tabular text-sm text-ink-soft">{t.cart.each(fmt(line.dish!.priceCents))}</p>
                     )}
                     <div className="mt-2.5 flex items-center gap-2">
                       {!line.problem ? (
@@ -85,7 +88,7 @@ export function CartSheet() {
                             type="button"
                             onClick={() => cart.setQuantity(line.dishId, line.quantity - 1)}
                             className="grid size-10 place-items-center rounded-full"
-                            aria-label={`One fewer ${line.dish?.name}`}
+                            aria-label={t.cart.fewer(line.dish?.name ?? t.cart.item)}
                           >
                             <Minus className="size-3.5" />
                           </button>
@@ -95,7 +98,7 @@ export function CartSheet() {
                             onClick={() => cart.setQuantity(line.dishId, line.quantity + 1)}
                             disabled={line.quantity >= 20}
                             className="grid size-10 place-items-center rounded-full disabled:opacity-30"
-                            aria-label={`One more ${line.dish?.name}`}
+                            aria-label={t.cart.more(line.dish?.name ?? t.cart.item)}
                           >
                             <Plus className="size-3.5" />
                           </button>
@@ -105,7 +108,7 @@ export function CartSheet() {
                         type="button"
                         onClick={() => cart.remove(line.dishId)}
                         className="ml-auto grid size-10 place-items-center rounded-full text-ink-soft hover:bg-ink/5 hover:text-ink"
-                        aria-label={`Remove ${line.dish?.name ?? "item"}`}
+                        aria-label={t.cart.remove(line.dish?.name ?? t.cart.item)}
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -122,15 +125,15 @@ export function CartSheet() {
                   onClick={cart.removeProblems}
                   className="mb-3 w-full rounded-xl bg-brand/10 px-4 py-2.5 text-left text-sm font-medium text-brand"
                 >
-                  Remove unavailable items
+                  {t.cart.removeUnavailable}
                 </button>
               ) : null}
               <div className="flex items-baseline justify-between">
-                <span className="text-ink-soft">Subtotal</span>
+                <span className="text-ink-soft">{t.cart.subtotal}</span>
                 <span className="tabular font-display text-2xl">{fmt(cart.subtotalCents)}</span>
               </div>
               {!settings.orderingEnabled ? (
-                <p className="mt-3 text-sm text-brand">Online ordering is paused right now.</p>
+                <p className="mt-3 text-sm text-brand">{t.cart.paused}</p>
               ) : null}
               <Link
                 href="/checkout"
@@ -141,7 +144,7 @@ export function CartSheet() {
                   (cart.hasProblems || cart.count === 0 || !settings.orderingEnabled) && "pointer-events-none opacity-40",
                 )}
               >
-                Review & checkout
+                {t.cart.checkout}
               </Link>
             </div>
           </>

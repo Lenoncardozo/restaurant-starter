@@ -1,17 +1,18 @@
 "use client"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Plus } from "lucide-react"
 import { useStore } from "@/components/providers/store-provider"
 import { useCart } from "@/components/providers/cart-provider"
 import { useDishDialog } from "@/components/providers/dish-dialog-provider"
 import { formatPrice } from "@/lib/money"
-import { DIETARY_LABELS } from "@/lib/labels"
 import { DIETARY_TAGS, type DietaryTag, type Dish } from "@/lib/types"
 import { DishImage } from "./dish-image"
 import { cn } from "@/lib/utils"
 
 export function MenuSection() {
+  const { t } = useLocale()
   const { categories, dishes, settings } = useStore()
   const [filter, setFilter] = useState<DietaryTag | null>(null)
   const [active, setActive] = useState<string | null>(null)
@@ -24,11 +25,11 @@ export function MenuSection() {
       .filter((g) => g.dishes.length)
     const known = new Set(categories.map((c) => c.id))
     const loose = visible.filter((d) => !d.categoryId || !known.has(d.categoryId))
-    if (loose.length) out.push({ id: "other", name: "More", note: "", dishes: loose })
+    if (loose.length) out.push({ id: "other", name: t.menu.more, note: "", dishes: loose })
     return out
-  }, [categories, dishes, filter])
+  }, [categories, dishes, filter, t])
 
-  const usedTags = useMemo(() => DIETARY_TAGS.filter((t) => dishes.some((d) => d.dietary.includes(t))), [dishes])
+  const usedTags = useMemo(() => DIETARY_TAGS.filter((tag) => dishes.some((d) => d.dietary.includes(tag))), [dishes])
 
   // Highlight the category currently on screen: the last section whose top has
   // reached the spot where a tapped tab lands it (the page's scroll-padding plus
@@ -72,15 +73,15 @@ export function MenuSection() {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow text-ink-soft">The full menu</p>
+            <p className="eyebrow text-ink-soft">{t.menu.eyebrow}</p>
             <h2 className="mt-3 font-display text-[clamp(2.5rem,7vw,4.5rem)] leading-[0.95] tracking-[-0.02em]">
-              One page, cooked to order
+              {t.menu.title}
             </h2>
           </div>
           <p className="max-w-sm text-ink-soft">
             {settings.orderingEnabled
-              ? `Order for ${[settings.pickupEnabled && "pickup", settings.deliveryEnabled && "delivery"].filter(Boolean).join(" or ")}. Pay when you collect${settings.deliveryEnabled ? " or on delivery" : ""}.`
-              : "Online ordering is paused right now — the menu is here so you can plan your visit."}
+              ? t.menu.orderFor(settings.pickupEnabled, settings.deliveryEnabled)
+              : t.menu.paused}
           </p>
         </div>
       </div>
@@ -105,38 +106,38 @@ export function MenuSection() {
             ))}
           </div>
           {usedTags.length ? (
-            <div className="hidden shrink-0 items-center gap-1 md:flex" role="group" aria-label="Filter by diet">
-              {usedTags.map((t) => (
+            <div className="hidden shrink-0 items-center gap-1 md:flex" role="group" aria-label={t.menu.filter}>
+              {usedTags.map((tag) => (
                 <button
-                  key={t}
+                  key={tag}
                   type="button"
-                  aria-pressed={filter === t}
-                  onClick={() => setFilter((f) => (f === t ? null : t))}
+                  aria-pressed={filter === tag}
+                  onClick={() => setFilter((f) => (f === tag ? null : tag))}
                   className={cn(
                     "relative rounded-full px-3 py-1.5 text-[0.8125rem] font-medium ring-1 transition pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5",
-                    filter === t ? "bg-moss text-moss-ink ring-moss" : "text-ink-soft ring-ink/15 hover:text-ink",
+                    filter === tag ? "bg-moss text-moss-ink ring-moss" : "text-ink-soft ring-ink/15 hover:text-ink",
                   )}
                 >
-                  {DIETARY_LABELS[t].label}
+                  {t.dietary[tag].label}
                 </button>
               ))}
             </div>
           ) : null}
         </div>
         {usedTags.length ? (
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-line px-4 py-2 md:hidden" role="group" aria-label="Filter by diet">
-            {usedTags.map((t) => (
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-line px-4 py-2 md:hidden" role="group" aria-label={t.menu.filter}>
+            {usedTags.map((tag) => (
               <button
-                key={t}
+                key={tag}
                 type="button"
-                aria-pressed={filter === t}
-                onClick={() => setFilter((f) => (f === t ? null : t))}
+                aria-pressed={filter === tag}
+                onClick={() => setFilter((f) => (f === tag ? null : tag))}
                 className={cn(
                   "relative shrink-0 rounded-full px-3 py-1.5 text-[0.8125rem] font-medium ring-1 transition pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5",
-                  filter === t ? "bg-moss text-moss-ink ring-moss" : "text-ink-soft ring-ink/15",
+                  filter === tag ? "bg-moss text-moss-ink ring-moss" : "text-ink-soft ring-ink/15",
                 )}
               >
-                {DIETARY_LABELS[t].label}
+                {t.dietary[tag].label}
               </button>
             ))}
           </div>
@@ -146,9 +147,9 @@ export function MenuSection() {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         {groups.length === 0 ? (
           <div className="py-24 text-center">
-            <p className="font-display text-2xl">Nothing matches that filter today.</p>
+            <p className="font-display text-2xl">{t.menu.nothing}</p>
             <button type="button" onClick={() => setFilter(null)} className="mt-4 text-sm font-medium underline underline-offset-4">
-              Show the whole menu
+              {t.menu.showAll}
             </button>
           </div>
         ) : null}
@@ -170,8 +171,7 @@ export function MenuSection() {
           </div>
         ))}
         <p className="pt-8 text-sm text-ink-soft">
-          Allergen information is listed on every dish. Tell us about allergies when you order — our kitchen handles
-          all 14 major allergens, so we can&apos;t guarantee any dish is completely free of traces.
+          {t.menu.allergenNote}
         </p>
       </div>
     </section>
@@ -179,6 +179,7 @@ export function MenuSection() {
 }
 
 function MenuRow({ dish }: { dish: Dish }) {
+  const { t } = useLocale()
   const { settings } = useStore()
   const { add, lines } = useCart()
   const { openDish } = useDishDialog()
@@ -191,7 +192,7 @@ function MenuRow({ dish }: { dish: Dish }) {
         type="button"
         onClick={() => openDish(dish.id)}
         className="flex min-w-0 flex-1 gap-4 text-left sm:gap-5"
-        aria-label={`${dish.name}. View details`}
+        aria-label={t.menu.viewDetails(dish.name)}
       >
         <DishImage
           src={dish.imageUrl}
@@ -209,15 +210,15 @@ function MenuRow({ dish }: { dish: Dish }) {
           <span className="mt-1 line-clamp-2 block text-[0.9375rem] leading-snug text-ink-soft">{dish.tagline || dish.description}</span>
           <span className="mt-2 flex flex-wrap items-center gap-1.5">
             {!dish.available ? (
-              <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand">Sold out</span>
+              <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand">{t.menu.soldOut}</span>
             ) : null}
-            {dish.dietary.map((t) => (
+            {dish.dietary.map((tag) => (
               <abbr
-                key={t}
-                title={DIETARY_LABELS[t].label}
+                key={tag}
+                title={t.dietary[tag].label}
                 className="rounded-full px-2 py-0.5 text-xs font-semibold text-moss no-underline ring-1 ring-moss/25"
               >
-                {DIETARY_LABELS[t].short}
+                {t.dietary[tag].short}
               </abbr>
             ))}
           </span>
@@ -227,7 +228,7 @@ function MenuRow({ dish }: { dish: Dish }) {
         <button
           type="button"
           onClick={() => add(dish)}
-          aria-label={`Add ${dish.name} to order`}
+          aria-label={t.menu.add(dish.name)}
           className={cn(
             "relative mt-1 grid size-11 shrink-0 place-items-center self-start rounded-full transition",
             inCart ? "bg-ink text-paper" : "text-ink ring-1 ring-ink/20 hover:bg-ink hover:text-paper",

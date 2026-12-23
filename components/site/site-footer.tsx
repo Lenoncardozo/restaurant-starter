@@ -1,10 +1,12 @@
 "use client"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useStore } from "@/components/providers/store-provider"
 
 export function SiteFooter() {
+  const { t } = useLocale()
   const { settings, mode } = useStore()
   const [year, setYear] = useState<number | null>(null)
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the current year must not be rendered on the server
@@ -21,7 +23,7 @@ export function SiteFooter() {
             <p className="mt-4 max-w-sm text-paper/60">{settings.description}</p>
           </div>
           <div className="text-[0.9375rem]">
-            <p className="eyebrow text-paper/45">Find us</p>
+            <p className="eyebrow text-paper/45">{t.footer.findUs}</p>
             <p className="mt-3 text-paper/85">
               {settings.addressLine}
               <br />
@@ -34,11 +36,11 @@ export function SiteFooter() {
               </a>
             ) : null}
           </div>
-          <nav aria-label="Footer" className="flex flex-col gap-2 text-[0.9375rem]">
-            <p className="eyebrow text-paper/45">Around here</p>
-            <Link href="/#menu" className="mt-1 text-paper/85 hover:text-paper">Menu</Link>
-            <Link href="/#story" className="text-paper/85 hover:text-paper">Story</Link>
-            <Link href="/#visit" className="text-paper/85 hover:text-paper">Hours & location</Link>
+          <nav aria-label={t.footer.label} className="flex flex-col gap-2 text-[0.9375rem]">
+            <p className="eyebrow text-paper/45">{t.footer.around}</p>
+            <Link href="/#menu" className="mt-1 text-paper/85 hover:text-paper">{t.footer.menu}</Link>
+            <Link href="/#story" className="text-paper/85 hover:text-paper">{t.footer.story}</Link>
+            <Link href="/#visit" className="text-paper/85 hover:text-paper">{t.footer.hours}</Link>
             {settings.instagramUrl ? (
               <a href={settings.instagramUrl} target="_blank" rel="noreferrer" className="text-paper/85 hover:text-paper">
                 Instagram
@@ -51,7 +53,7 @@ export function SiteFooter() {
             © {year ?? ""} {settings.name}
           </p>
           <Link href="/admin" className="hover:text-paper/80">
-            {mode === "demo" ? "Restaurant dashboard (demo)" : "Staff login"}
+            {mode === "demo" ? t.footer.dashboardDemo : t.footer.staff}
           </Link>
         </div>
       </div>

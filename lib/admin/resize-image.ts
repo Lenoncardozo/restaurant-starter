@@ -9,9 +9,9 @@ export async function resizeImage(
   file: File,
   { max = 1600, square = false, quality = 0.84 }: { max?: number; square?: boolean; quality?: number } = {},
 ): Promise<Blob> {
-  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.")
+  if (!file.type.startsWith("image/")) throw new Error("Escolha um arquivo de imagem.")
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error("That image couldn't be read. Try a JPG or PNG.")
+    throw new Error("Não foi possível ler a imagem. Tente JPG ou PNG.")
   })
   let sx = 0
   let sy = 0
@@ -30,7 +30,7 @@ export async function resizeImage(
   canvas.width = w
   canvas.height = h
   const ctx = canvas.getContext("2d")
-  if (!ctx) throw new Error("Your browser couldn't process the image.")
+  if (!ctx) throw new Error("Seu navegador não conseguiu processar a imagem.")
   ctx.imageSmoothingQuality = "high"
   ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, w, h)
   bitmap.close()
@@ -38,6 +38,6 @@ export async function resizeImage(
   if (blob && blob.type === "image/webp") return blob
   // Safari < 16 can't encode WebP.
   const jpeg = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality))
-  if (!jpeg) throw new Error("Your browser couldn't process the image.")
+  if (!jpeg) throw new Error("Seu navegador não conseguiu processar a imagem.")
   return jpeg
 }

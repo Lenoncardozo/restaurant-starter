@@ -40,7 +40,7 @@ export function ImageField({
       if (res.ok) onChange(res.data)
       else toast.error(res.message)
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Upload failed")
+      toast.error(e instanceof Error ? e.message : "Falha no envio")
     } finally {
       setBusy(false)
       if (input.current) input.current.value = ""
@@ -56,7 +56,7 @@ export function ImageField({
           "relative grid size-28 shrink-0 place-items-center overflow-hidden bg-bone ring-1 ring-ink/10",
           round ? "rounded-full" : "rounded-2xl",
         )}
-        aria-label={value ? `Replace ${label.toLowerCase()}` : `Upload ${label.toLowerCase()}`}
+        aria-label={value ? `Trocar ${label.toLowerCase()}` : `Enviar ${label.toLowerCase()}`}
       >
         {value ? (
           <Image src={value} alt="" fill sizes="112px" unoptimized={value.startsWith("data:")} className={round ? "object-cover" : "object-contain p-2"} />
@@ -78,7 +78,7 @@ export function ImageField({
             disabled={busy}
             className="h-9 rounded-full px-4 text-sm font-medium ring-1 ring-ink/15 hover:bg-ink/5"
           >
-            {value ? "Replace" : "Upload"}
+            {value ? "Trocar" : "Enviar"}
           </button>
           {value ? (
             <button
@@ -87,12 +87,12 @@ export function ImageField({
               className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-ink-soft hover:text-destructive"
             >
               <Trash2 className="size-3.5" />
-              Remove
+              Remover
             </button>
           ) : null}
         </div>
         <p className="text-xs text-ink-soft">
-          {kind === "dish" ? "A top-down photo works best. It's cropped square and shown as a round plate." : "PNG with a transparent background works best."}
+          {kind === "dish" ? "Foto de cima fica melhor. Ela é recortada em quadrado e exibida como um prato redondo." : "Prefira PNG com fundo transparente."}
         </p>
       </div>
       <input

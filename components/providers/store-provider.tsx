@@ -3,10 +3,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { readDemoDb, subscribeDemoDb } from "@/lib/demo-db"
 import type { StorefrontData } from "@/lib/types"
+import { localize } from "@/lib/i18n/content"
+import { useLocale } from "./locale-provider"
 
 type Store = StorefrontData & {
   mode: "demo" | "live"
   demoEdited: boolean
+  /** Dishes with the original Portuguese texts, for what the kitchen reads. */
+  baseDishes: StorefrontData["dishes"]
   /** Apply menu data the server just returned (e.g. after an order was refused because something changed). */
   applyLatest: (data: StorefrontData) => void
 }
@@ -26,6 +30,7 @@ export function StoreProvider({
   mode: "demo" | "live"
   children: ReactNode
 }) {
+  const { locale } = useLocale()
   const [demo, setDemo] = useState<StorefrontData | null>(null)
   // Newer data from the server, used until the page itself receives newer props.
   const [latest, setLatest] = useState<{ base: StorefrontData; data: StorefrontData } | null>(null)
@@ -42,8 +47,10 @@ export function StoreProvider({
   }, [mode])
 
   const value = useMemo<Store>(() => {
-    const data = demo ?? (latest && latest.base === initial ? latest.data : initial)
+    const base = demo ?? (latest && latest.base === initial ? latest.data : initial)
+    const data = localize(base, locale)
     return {
+      baseDishes: base.dishes,
       settings: data.settings,
       categories: [...data.categories].sort((a, b) => a.position - b.position),
       dishes: [...data.dishes].sort((a, b) => a.position - b.position),
@@ -51,7 +58,7 @@ export function StoreProvider({
       demoEdited: Boolean(demo),
       applyLatest,
     }
-  }, [demo, latest, initial, mode, applyLatest])
+  }, [demo, latest, initial, mode, applyLatest, locale])
 
   return <StoreContext value={value}>{children}</StoreContext>
 }

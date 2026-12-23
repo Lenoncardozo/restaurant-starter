@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Fraunces, Instrument_Sans } from "next/font/google"
 import { Toaster } from "sonner"
 import { getStorefrontData } from "@/lib/data/storefront"
+import { LocaleProvider } from "@/components/providers/locale-provider"
 import "./globals.css"
 
 const fraunces = Fraunces({
@@ -41,9 +42,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${instrument.variable} antialiased`}>
+    <html lang="pt-BR" suppressHydrationWarning className={`${fraunces.variable} ${instrument.variable} antialiased`}>
       <body className="min-h-svh">
-        {children}
+        <LocaleProvider>{children}</LocaleProvider>
         <Toaster
           position="bottom-center"
           toastOptions={{

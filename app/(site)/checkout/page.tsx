@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { CheckoutView } from "@/components/site/checkout-view"
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false } }
+export const metadata: Metadata = { title: "Finalizar pedido", robots: { index: false } }
 
 export default function CheckoutPage() {
   return <CheckoutView />

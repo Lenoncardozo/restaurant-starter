@@ -18,7 +18,7 @@ export type DemoDb = {
   edited: boolean
 }
 
-const KEY = "sorrel:demo-db:v1"
+const KEY = "sorrel:demo-db:v2"
 const EVENT = "sorrel:demo-db"
 
 export function defaultDemoDb(): DemoDb {
@@ -54,7 +54,7 @@ export function writeDemoDb(db: DemoDb): { ok: true } | { ok: false; message: st
   } catch {
     return {
       ok: false,
-      message: "This browser's demo storage is full. Try a smaller photo, or reset the demo data.",
+      message: "O armazenamento de demonstração deste navegador está cheio. Use uma foto menor ou zere a demonstração.",
     }
   }
 }

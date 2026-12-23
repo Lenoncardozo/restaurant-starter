@@ -21,7 +21,7 @@ async function safe<T>(fn: () => Promise<Result<T>>): Promise<Result<T>> {
   try {
     return await fn()
   } catch {
-    return { ok: false, message: "Couldn't reach the server. Check your connection and try again." }
+    return { ok: false, message: "Não foi possível falar com o servidor. Verifique a conexão e tente de novo." }
   }
 }
 

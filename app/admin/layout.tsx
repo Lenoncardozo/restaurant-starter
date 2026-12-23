@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: { default: "Dashboard", template: "%s · Dashboard" },
+  title: { default: "Painel", template: "%s · Painel" },
   robots: { index: false, follow: false },
 }
 

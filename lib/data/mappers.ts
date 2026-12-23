@@ -4,7 +4,7 @@ import type { Allergen, Category, DietaryTag, Dish, Order, OrderItem, Settings }
 
 /* Database rows use snake_case; the app uses camelCase. */
 
-export type CategoryRow = { id: string; name: string; note: string; position: number }
+export type CategoryRow = { id: string; name: string; note: string; position: number; translations?: Category["translations"] }
 export type DishRow = {
   id: string
   category_id: string | null
@@ -22,9 +22,16 @@ export type DishRow = {
   featured: boolean
   in_showcase: boolean
   position: number
+  translations?: Dish["translations"]
 }
 
-export const toCategory = (r: CategoryRow): Category => ({ id: r.id, name: r.name, note: r.note, position: r.position })
+export const toCategory = (r: CategoryRow): Category => ({
+  id: r.id,
+  name: r.name,
+  note: r.note,
+  position: r.position,
+  translations: r.translations ?? {},
+})
 
 export const toDish = (r: DishRow): Dish => ({
   id: r.id,
@@ -43,6 +50,7 @@ export const toDish = (r: DishRow): Dish => ({
   featured: r.featured,
   inShowcase: r.in_showcase,
   position: r.position,
+  translations: r.translations ?? {},
 })
 
 export const fromDish = (d: Omit<Dish, "id">) => ({
@@ -61,11 +69,14 @@ export const fromDish = (d: Omit<Dish, "id">) => ({
   featured: d.featured,
   in_showcase: d.inShowcase,
   position: d.position,
+  translations: d.translations ?? {},
 })
 
 /** Merge stored settings over defaults, dropping anything that fails validation. */
 export function toSettings(data: unknown): Settings {
-  const merged = { ...seedSettings, ...(typeof data === "object" && data ? data : {}) }
+  const stored = typeof data === "object" && data && Object.keys(data).length ? data : null
+  // A saved restaurant without translations must not inherit the sample restaurant's.
+  const merged = stored ? { ...seedSettings, translations: {}, ...stored } : { ...seedSettings }
   const parsed = settingsSchema.safeParse(merged)
   if (parsed.success) return parsed.data
   // Keep valid keys only, fall back to defaults for the rest.

@@ -1,5 +1,6 @@
 "use client"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { ArrowDown, ArrowUpRight } from "lucide-react"
 import { useStore } from "@/components/providers/store-provider"
 import { useDishDialog } from "@/components/providers/dish-dialog-provider"
@@ -8,6 +9,7 @@ import { DishImage } from "./dish-image"
 import { OpenStatus } from "./open-status"
 
 export function Hero() {
+  const { t } = useLocale()
   const { settings, dishes } = useStore()
   const { openDish } = useDishDialog()
   const visible = dishes.filter((d) => d.available)
@@ -15,7 +17,7 @@ export function Hero() {
   const side = visible.filter((d) => d.imageUrl && d.id !== lead?.id).slice(0, 2)
   const fmt = (c: number) => formatPrice(c, settings.currency, settings.locale)
 
-  const fulfillment = [settings.pickupEnabled && "pickup", settings.deliveryEnabled && "delivery"].filter(Boolean)
+  const fulfillment = [settings.pickupEnabled && t.hero.pickup, settings.deliveryEnabled && t.hero.delivery].filter(Boolean)
 
   return (
     <section className="grain relative overflow-hidden pt-16">
@@ -37,33 +39,33 @@ export function Hero() {
               href="#menu"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[0.9375rem] font-medium text-paper transition hover:bg-ink/85"
             >
-              {settings.orderingEnabled ? "Start an order" : "See the menu"}
+              {settings.orderingEnabled ? t.hero.startOrder : t.hero.seeMenu}
               <ArrowUpRight className="size-4" />
             </a>
             <a
               href="#plates"
               className="inline-flex h-12 items-center gap-2 rounded-full px-5 text-[0.9375rem] font-medium text-ink ring-1 ring-ink/20 transition hover:bg-ink/5"
             >
-              Tonight&apos;s plates
+              {t.hero.plates}
               <ArrowDown className="size-4" />
             </a>
           </div>
 
           <dl className="mt-10 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-line pt-6 text-sm sm:grid-cols-3">
             <div>
-              <dt className="eyebrow text-ink-soft">Today</dt>
+              <dt className="eyebrow text-ink-soft">{t.hero.today}</dt>
               <dd className="mt-1.5">
                 <OpenStatus />
               </dd>
             </div>
             <div>
-              <dt className="eyebrow text-ink-soft">Find us</dt>
+              <dt className="eyebrow text-ink-soft">{t.hero.findUs}</dt>
               <dd className="mt-1.5 font-medium">{settings.addressLine}</dd>
             </div>
             <div>
-              <dt className="eyebrow text-ink-soft">Order</dt>
-              <dd className="mt-1.5 font-medium capitalize">
-                {settings.orderingEnabled && fulfillment.length ? fulfillment.join(" & ") : "Paused online"}
+              <dt className="eyebrow text-ink-soft">{t.hero.order}</dt>
+              <dd className="mt-1.5 font-medium">
+                {settings.orderingEnabled && fulfillment.length ? fulfillment.join(t.hero.and) : t.hero.paused}
               </dd>
             </div>
           </dl>
@@ -76,7 +78,7 @@ export function Hero() {
               <button
                 type="button"
                 onClick={() => openDish(lead.id)}
-                aria-label={`${lead.name}, ${fmt(lead.priceCents)}. View dish`}
+                aria-label={t.hero.view(`${lead.name}, ${fmt(lead.priceCents)}`)}
                 className="relative block size-full rounded-full"
               >
                 <DishImage
@@ -91,7 +93,7 @@ export function Hero() {
                 <button
                   type="button"
                   onClick={() => openDish(side[0].id)}
-                  aria-label={`${side[0].name}. View dish`}
+                  aria-label={t.hero.view(side[0].name)}
                   className="absolute bottom-[-4%] left-[-10%] w-[34%] rounded-full sm:left-[-14%]"
                 >
                   <DishImage src={side[0].imageUrl} alt={side[0].imageAlt} sizes="240px" />
@@ -101,14 +103,14 @@ export function Hero() {
                 <button
                   type="button"
                   onClick={() => openDish(side[1].id)}
-                  aria-label={`${side[1].name}. View dish`}
+                  aria-label={t.hero.view(side[1].name)}
                   className="absolute top-[-2%] left-[-6%] hidden w-[22%] rounded-full sm:block"
                 >
                   <DishImage src={side[1].imageUrl} alt={side[1].imageAlt} sizes="160px" />
                 </button>
               ) : null}
               <div className="absolute right-[4%] bottom-[6%] rounded-2xl bg-paper/95 px-4 py-3 shadow-lg ring-1 ring-ink/5 backdrop-blur sm:right-[8%]">
-                <p className="eyebrow text-ink-soft">Chef&apos;s pick</p>
+                <p className="eyebrow text-ink-soft">{t.hero.chefsPick}</p>
                 <p className="mt-1 font-display text-lg leading-tight">{lead.name}</p>
                 <p className="tabular text-sm text-ink-soft">{fmt(lead.priceCents)}</p>
               </div>

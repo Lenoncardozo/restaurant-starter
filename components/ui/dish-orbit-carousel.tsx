@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { gsap } from "gsap"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
+import type { Messages } from "@/lib/i18n/messages"
 import { REDUCED_MOTION_QUERY, SCROLL_STAGE_QUERY, useMediaQuery } from "@/hooks/use-media-query"
 
 /*
@@ -43,6 +44,8 @@ export type DishOrbitCarouselProps = {
   /** Price, chips and buttons for a dish; rendered under the title. */
   renderDetails?: (dish: OrbitDish, index: number) => ReactNode
   eyebrow?: string
+  /** Every word the carousel says, in the current language. */
+  labels: Messages["showcase"]
   /** Where the "skip" link should jump to, so nobody is trapped in the section. */
   skipTo?: string
   onChange?: (index: number) => void
@@ -54,8 +57,8 @@ const SCROLL_PER_DISH_SVH = 62
 const SWING = 62 // degrees around the pivot below the plate
 const SPIN = 110 // degrees the plate turns on itself while it swings
 
-function ringText(words: string[]) {
-  const base = (words.length ? words : ["Seasonal", "Cooked over fire"]).join("  ·  ").toUpperCase()
+function ringText(words: string[], fallback: string[]) {
+  const base = (words.length ? words : fallback).join("  ·  ").toUpperCase()
   // Repeat until it comfortably wraps the full circle.
   let out = base
   while (out.length < 90) out += "  ·  " + base
@@ -65,7 +68,8 @@ function ringText(words: string[]) {
 export function DishOrbitCarousel({
   dishes,
   renderDetails,
-  eyebrow = "On the pass tonight",
+  eyebrow,
+  labels,
   skipTo,
   onChange,
   className,
@@ -341,7 +345,7 @@ export function DishOrbitCarousel({
       ref={trackRef}
       id={id}
       aria-roledescription="carousel"
-      aria-label="Dishes"
+      aria-label={labels.dishes}
       className={cn("relative [overflow-x:clip]", n > 1 && "scrolly:h-(--track-h)", className)}
       style={trackStyle}
     >
@@ -360,7 +364,7 @@ export function DishOrbitCarousel({
           {/* ------------------------------------------------ text column */}
           <div className="order-2 min-w-0 lg:order-1">
             <div className="mb-5 hidden items-center gap-4 lg:flex">
-              <span className="eyebrow text-ink-soft">{eyebrow}</span>
+              <span className="eyebrow text-ink-soft">{eyebrow ?? labels.eyebrow}</span>
               <span aria-hidden className="h-px w-10 bg-ink/25" />
               <span className="eyebrow tabular text-ink">
                 {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
@@ -421,7 +425,7 @@ export function DishOrbitCarousel({
           {/* ------------------------------------------------ stage */}
           <div className="order-1 min-w-0 lg:order-2">
             <div className="mb-[12vw] flex items-center justify-between sm:mb-16 lg:hidden">
-              <span className="eyebrow text-ink-soft">{eyebrow}</span>
+              <span className="eyebrow text-ink-soft">{eyebrow ?? labels.eyebrow}</span>
               <span className="eyebrow tabular text-ink">
                 {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
               </span>
@@ -429,7 +433,7 @@ export function DishOrbitCarousel({
 
             <div
               role="group"
-              aria-label={`${current.title}, dish ${index + 1} of ${n}. Use the arrow keys to change dish.`}
+              aria-label={labels.group(current.title, index + 1, n)}
               tabIndex={0}
               onKeyDown={onKeyDown}
               onPointerDown={onPointerDown}
@@ -461,7 +465,7 @@ export function DishOrbitCarousel({
                     </defs>
                     <text className="fill-ink/55 text-[2.55px] font-semibold tracking-[0.18em]">
                       <textPath href={`#ring-${dish.id}`} textLength={289} lengthAdjust="spacing">
-                        {ringText(dish.ring)}
+                        {ringText(dish.ring, labels.ringDefault)}
                       </textPath>
                     </text>
                   </svg>
@@ -506,7 +510,7 @@ export function DishOrbitCarousel({
                     type="button"
                     onClick={() => go(index - 1)}
                     disabled={index === 0}
-                    aria-label="Previous dish"
+                    aria-label={labels.previous}
                     className="grid size-12 place-items-center rounded-full bg-paper text-ink shadow-md ring-1 ring-ink/10 transition disabled:opacity-0"
                   >
                     <ArrowLeft className="size-5" />
@@ -515,7 +519,7 @@ export function DishOrbitCarousel({
                     type="button"
                     onClick={() => go(index + 1)}
                     disabled={index === n - 1}
-                    aria-label="Next dish"
+                    aria-label={labels.next}
                     className="grid size-12 place-items-center rounded-full bg-paper text-ink shadow-md ring-1 ring-ink/10 transition disabled:opacity-0"
                   >
                     <ArrowRight className="size-5" />
@@ -533,7 +537,7 @@ export function DishOrbitCarousel({
               <div
                 ref={railRef}
                 role="tablist"
-                aria-label="Choose a dish"
+                aria-label={labels.choose}
                 className="no-scrollbar -mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 py-1"
               >
                 {dishes.map((dish, i) => (
@@ -571,7 +575,7 @@ export function DishOrbitCarousel({
                   href={skipTo}
                   className="hidden shrink-0 pb-3 text-[0.8125rem] font-medium text-ink-soft underline-offset-4 hover:text-ink hover:underline scrolly:inline"
                 >
-                  Skip to full menu
+                  {labels.skip}
                 </a>
               ) : null}
             </div>
@@ -585,7 +589,7 @@ export function DishOrbitCarousel({
         ) : null}
 
         <p className="sr-only" aria-live="polite">
-          {`Showing ${current.title}, ${index + 1} of ${n}`}
+          {labels.showing(current.title, index + 1, n)}
         </p>
       </div>
     </section>

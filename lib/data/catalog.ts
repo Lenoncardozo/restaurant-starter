@@ -9,7 +9,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 export async function readCatalog(client: SupabaseClient): Promise<StorefrontData> {
   const [settings, categories, dishes] = await Promise.all([
     client.from("settings").select("data").eq("id", 1).maybeSingle(),
-    client.from("categories").select("id,name,note,position").order("position"),
+    client.from("categories").select("id,name,note,position,translations").order("position"),
     client.from("dishes").select("*").order("position"),
   ])
   const error = settings.error ?? categories.error ?? dishes.error

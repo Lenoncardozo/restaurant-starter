@@ -6,9 +6,10 @@ import { Loader2 } from "lucide-react"
 import { useAdmin, useAdminData } from "@/components/admin/admin-provider"
 import { Text, Toggle } from "@/components/admin/dish-editor"
 import { ImageField } from "@/components/admin/image-field"
+import { sameData, TranslationFields } from "@/components/admin/translation-fields"
 import { DAY_LABELS } from "@/lib/hours"
-import { parsePriceToCents } from "@/lib/money"
-import { DAY_KEYS, type Settings } from "@/lib/types"
+import { parsePriceToCents, priceInput } from "@/lib/money"
+import { DAY_KEYS, type Settings, type SettingsText, type StoryStat } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 type Money = { deliveryFee: string; deliveryMinimum: string }
@@ -18,16 +19,16 @@ function SettingsPage() {
   const { saveSettings } = useAdmin()
   const [s, setS] = useState<Settings>(settings)
   const [money, setMoney] = useState<Money>({
-    deliveryFee: (settings.deliveryFeeCents / 100).toFixed(2),
-    deliveryMinimum: (settings.deliveryMinimumCents / 100).toFixed(2),
+    deliveryFee: priceInput(settings.deliveryFeeCents),
+    deliveryMinimum: priceInput(settings.deliveryMinimumCents),
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
 
   const dirty =
-    JSON.stringify(s) !== JSON.stringify(settings) ||
-    money.deliveryFee !== (settings.deliveryFeeCents / 100).toFixed(2) ||
-    money.deliveryMinimum !== (settings.deliveryMinimumCents / 100).toFixed(2)
+    !sameData(s, settings) ||
+    money.deliveryFee !== priceInput(settings.deliveryFeeCents) ||
+    money.deliveryMinimum !== priceInput(settings.deliveryMinimumCents)
 
   // Warn before leaving with unsaved changes.
   useEffect(() => {
@@ -47,7 +48,7 @@ function SettingsPage() {
     const fee = parsePriceToCents(money.deliveryFee)
     const min = parsePriceToCents(money.deliveryMinimum)
     if (fee === null || min === null) {
-      setErrors({ deliveryFeeCents: fee === null ? "Enter an amount" : "", deliveryMinimumCents: min === null ? "Enter an amount" : "" })
+      setErrors({ deliveryFeeCents: fee === null ? "Informe um valor" : "", deliveryMinimumCents: min === null ? "Informe um valor" : "" })
       return
     }
     setSaving(true)
@@ -62,93 +63,110 @@ function SettingsPage() {
 
   return (
     <form onSubmit={save} noValidate>
-      <h1 className="font-display text-4xl">Settings</h1>
-      <p className="mt-1 text-sm text-ink-soft">Everything here updates the website when you save — no code needed.</p>
+      <h1 className="font-display text-4xl">Ajustes</h1>
+      <p className="mt-1 text-sm text-ink-soft">Tudo aqui atualiza o site quando você salva. Não precisa mexer em código.</p>
 
       <div className="mt-8 space-y-6 pb-24">
-        <Section id="restaurant" title="Restaurant">
-          <ImageField label="Logo (optional)" kind="logo" round={false} value={s.logoUrl} onChange={(v) => set("logoUrl", v)} />
-          <p className="-mt-2 text-xs text-ink-soft">Without a logo, the name is set in the site&apos;s italic serif.</p>
+        <Section id="restaurant" title="Restaurante">
+          <ImageField label="Logo (opcional)" kind="logo" round={false} value={s.logoUrl} onChange={(v) => set("logoUrl", v)} />
+          <p className="-mt-2 text-xs text-ink-soft">Sem logo, o nome aparece na fonte serifada em itálico do site.</p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Text label="Name" value={s.name} onChange={(v) => set("name", v)} error={errors.name} />
-            <Text label="Tagline" value={s.tagline} onChange={(v) => set("tagline", v)} error={errors.tagline} />
+            <Text label="Nome" value={s.name} onChange={(v) => set("name", v)} error={errors.name} />
+            <Text label="Slogan" value={s.tagline} onChange={(v) => set("tagline", v)} error={errors.tagline} />
           </div>
-          <Text label="Short description" hint="Used in the footer and for search engines." value={s.description} onChange={(v) => set("description", v)} error={errors.description} multiline />
+          <Text label="Descrição curta" hint="Aparece no rodapé e nos buscadores." value={s.description} onChange={(v) => set("description", v)} error={errors.description} multiline />
         </Section>
 
-        <Section id="contact" title="Contact & location">
+        <Section id="contact" title="Contato e endereço">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Text label="Phone" value={s.phone} onChange={(v) => set("phone", v)} error={errors.phone} inputMode="tel" />
-            <Text label="Email" value={s.email} onChange={(v) => set("email", v)} error={errors.email} inputMode="email" />
-            <Text label="Street address" value={s.addressLine} onChange={(v) => set("addressLine", v)} error={errors.addressLine} />
+            <Text label="Telefone / WhatsApp" value={s.phone} onChange={(v) => set("phone", v)} error={errors.phone} inputMode="tel" />
+            <Text label="E-mail" value={s.email} onChange={(v) => set("email", v)} error={errors.email} inputMode="email" />
+            <Text label="Rua e número" value={s.addressLine} onChange={(v) => set("addressLine", v)} error={errors.addressLine} />
             <div className="grid grid-cols-2 gap-4">
-              <Text label="City" value={s.city} onChange={(v) => set("city", v)} error={errors.city} />
-              <Text label="Postcode" value={s.postcode} onChange={(v) => set("postcode", v)} error={errors.postcode} />
+              <Text label="Cidade" value={s.city} onChange={(v) => set("city", v)} error={errors.city} />
+              <Text label="CEP" value={s.postcode} onChange={(v) => set("postcode", v)} error={errors.postcode} />
             </div>
           </div>
-          <Text label="Map link" hint="Paste a Google Maps or Apple Maps share link." value={s.mapUrl} onChange={(v) => set("mapUrl", v)} error={errors.mapUrl} />
-          <Text label="Instagram link" value={s.instagramUrl} onChange={(v) => set("instagramUrl", v)} error={errors.instagramUrl} />
+          <Text label="Link do mapa" hint="Cole o link de compartilhamento do Google Maps ou Apple Maps." value={s.mapUrl} onChange={(v) => set("mapUrl", v)} error={errors.mapUrl} />
+          <Text label="Link do Instagram" value={s.instagramUrl} onChange={(v) => set("instagramUrl", v)} error={errors.instagramUrl} />
         </Section>
 
-        <Section id="hours" title="Opening hours" description="Orders are only accepted while you're open. Times are in your restaurant's timezone.">
+        <Section id="hours" title="Horário de funcionamento" description="Pedidos só são aceitos com o restaurante aberto. Horários no fuso do restaurante.">
           <div className="divide-y divide-line rounded-2xl bg-bone px-4">
             {DAY_KEYS.map((day) => {
               const h = s.hours[day]
               const setDay = (patch: Partial<typeof h>) => set("hours", { ...s.hours, [day]: { ...h, ...patch } })
               return (
                 <div key={day} className="flex flex-wrap items-center gap-3 py-3">
-                  <span className="w-24 font-medium">{DAY_LABELS[day]}</span>
+                  <span className="w-32 font-medium">{DAY_LABELS[day]}</span>
                   <label className="flex items-center gap-2 text-sm text-ink-soft">
                     <input type="checkbox" checked={!h.closed} onChange={(e) => setDay({ closed: !e.target.checked })} className="size-4 accent-ink" />
-                    Open
+                    Abre
                   </label>
                   <div className={cn("ml-auto flex items-center gap-2", h.closed && "pointer-events-none opacity-35")}>
-                    <input type="time" value={h.open} onChange={(e) => setDay({ open: e.target.value })} aria-label={`${DAY_LABELS[day]} opens`} className="h-10 rounded-lg bg-paper px-2 text-sm ring-1 ring-ink/12" />
+                    <input type="time" value={h.open} onChange={(e) => setDay({ open: e.target.value })} aria-label={`${DAY_LABELS[day]}: abre às`} className="h-10 rounded-lg bg-paper px-2 text-sm ring-1 ring-ink/12" />
                     <span className="text-ink-soft">–</span>
-                    <input type="time" value={h.close} onChange={(e) => setDay({ close: e.target.value })} aria-label={`${DAY_LABELS[day]} closes`} className="h-10 rounded-lg bg-paper px-2 text-sm ring-1 ring-ink/12" />
+                    <input type="time" value={h.close} onChange={(e) => setDay({ close: e.target.value })} aria-label={`${DAY_LABELS[day]}: fecha às`} className="h-10 rounded-lg bg-paper px-2 text-sm ring-1 ring-ink/12" />
                   </div>
                 </div>
               )
             })}
           </div>
-          {errors.hours ? <p className="text-sm text-destructive">Check the opening hours: {errors.hours}</p> : null}
+          {errors.hours ? <p className="text-sm text-destructive">Confira os horários: {errors.hours}</p> : null}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Text label="Timezone" hint="e.g. Europe/Dublin, Europe/London, America/New_York" value={s.timezone} onChange={(v) => set("timezone", v)} error={errors.timezone} />
+            <Text label="Fuso horário" hint="Ex.: America/Sao_Paulo" value={s.timezone} onChange={(v) => set("timezone", v)} error={errors.timezone} />
             <div className="grid grid-cols-2 gap-4">
-              <Text label="Currency" hint="EUR, GBP, USD…" value={s.currency} onChange={(v) => set("currency", v.toUpperCase())} error={errors.currency} maxLength={3} />
-              <Text label="Locale" hint="en-IE, en-GB, en-US…" value={s.locale} onChange={(v) => set("locale", v)} error={errors.locale} />
+              <Text label="Moeda" hint="BRL, USD, EUR…" value={s.currency} onChange={(v) => set("currency", v.toUpperCase())} error={errors.currency} maxLength={3} />
+              <Text label="Formato" hint="pt-BR, en-US…" value={s.locale} onChange={(v) => set("locale", v)} error={errors.locale} />
             </div>
           </div>
         </Section>
 
-        <Section id="ordering" title="Ordering" description="Customers pay when they collect or on delivery. No payment is taken online.">
+        <Section id="ordering" title="Pedidos" description="O cliente paga na retirada ou na entrega. Nenhum pagamento é feito online.">
           <div className="divide-y divide-line rounded-2xl bg-bone px-4">
-            <Toggle label="Accept online orders" checked={s.orderingEnabled} onChange={(v) => set("orderingEnabled", v)} />
-            <Toggle label="Pickup" checked={s.pickupEnabled} onChange={(v) => set("pickupEnabled", v)} />
-            <Toggle label="Delivery" checked={s.deliveryEnabled} onChange={(v) => set("deliveryEnabled", v)} />
+            <Toggle label="Aceitar pedidos online" checked={s.orderingEnabled} onChange={(v) => set("orderingEnabled", v)} />
+            <Toggle label="Retirada" checked={s.pickupEnabled} onChange={(v) => set("pickupEnabled", v)} />
+            <Toggle label="Entrega" checked={s.deliveryEnabled} onChange={(v) => set("deliveryEnabled", v)} />
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Text label="Delivery fee" value={money.deliveryFee} onChange={(v) => setMoney((m) => ({ ...m, deliveryFee: v }))} error={errors.deliveryFeeCents} inputMode="decimal" />
-            <Text label="Delivery minimum" value={money.deliveryMinimum} onChange={(v) => setMoney((m) => ({ ...m, deliveryMinimum: v }))} error={errors.deliveryMinimumCents} inputMode="decimal" />
+            <Text label="Taxa de entrega" value={money.deliveryFee} onChange={(v) => setMoney((m) => ({ ...m, deliveryFee: v }))} error={errors.deliveryFeeCents} inputMode="decimal" />
+            <Text label="Pedido mínimo" value={money.deliveryMinimum} onChange={(v) => setMoney((m) => ({ ...m, deliveryMinimum: v }))} error={errors.deliveryMinimumCents} inputMode="decimal" />
             <Text
-              label="Prep time (minutes)"
+              label="Preparo (minutos)"
               value={String(s.prepMinutes)}
               onChange={(v) => set("prepMinutes", Number(v.replace(/\D/g, "")) || 0)}
               error={errors.prepMinutes}
               inputMode="numeric"
             />
           </div>
-          <Text label="Delivery note" hint="Shown at checkout, e.g. your delivery area." value={s.deliveryNote} onChange={(v) => set("deliveryNote", v)} error={errors.deliveryNote} />
+          <Text label="Aviso de entrega" hint="Aparece na finalização. Ex.: sua área de entrega." value={s.deliveryNote} onChange={(v) => set("deliveryNote", v)} error={errors.deliveryNote} />
         </Section>
 
-        <Section id="website" title="Website">
-          <Text label="Homepage headline" value={s.heroTitle} onChange={(v) => set("heroTitle", v)} error={errors.heroTitle} />
-          <Text label="Homepage introduction" value={s.heroIntro} onChange={(v) => set("heroIntro", v)} error={errors.heroIntro} multiline />
-          <Text label="Story headline" value={s.storyTitle} onChange={(v) => set("storyTitle", v)} error={errors.storyTitle} />
-          <Text label="Story" hint="Leave a blank line between paragraphs." value={s.storyBody} onChange={(v) => set("storyBody", v)} error={errors.storyBody} multiline />
+        <Section id="website" title="Site">
+          <Text label="Título da página inicial" value={s.heroTitle} onChange={(v) => set("heroTitle", v)} error={errors.heroTitle} />
+          <Text label="Introdução da página inicial" value={s.heroIntro} onChange={(v) => set("heroIntro", v)} error={errors.heroIntro} multiline />
+          <Text label="Título da história" value={s.storyTitle} onChange={(v) => set("storyTitle", v)} error={errors.storyTitle} />
+          <Text label="História" hint="Deixe uma linha em branco entre os parágrafos." value={s.storyBody} onChange={(v) => set("storyBody", v)} error={errors.storyBody} multiline />
+          <StatFields legend="Destaques da história (até 3)" value={s.storyStats} onChange={(v) => set("storyStats", v)} />
+          {errors.storyStats ? <p className="text-sm text-destructive">Preencha número e legenda em cada destaque.</p> : null}
+          <TranslationFields<SettingsText> value={s.translations} onChange={(v) => set("translations", v)}>
+            {(text, patch, lang, language) => (
+              <>
+                <Text label={`Slogan (${language})`} value={text.tagline ?? ""} onChange={(v) => patch({ tagline: v })} />
+                <Text label={`Descrição curta (${language})`} value={text.description ?? ""} onChange={(v) => patch({ description: v })} multiline />
+                <Text label={`Título da página inicial (${language})`} value={text.heroTitle ?? ""} onChange={(v) => patch({ heroTitle: v })} />
+                <Text label={`Introdução (${language})`} value={text.heroIntro ?? ""} onChange={(v) => patch({ heroIntro: v })} multiline />
+                <Text label={`Título da história (${language})`} value={text.storyTitle ?? ""} onChange={(v) => patch({ storyTitle: v })} />
+                <Text label={`História (${language})`} value={text.storyBody ?? ""} onChange={(v) => patch({ storyBody: v })} multiline />
+                <Text label={`Aviso de entrega (${language})`} value={text.deliveryNote ?? ""} onChange={(v) => patch({ deliveryNote: v })} />
+                <StatFields key={lang} legend={`Destaques (${language})`} value={text.storyStats ?? []} onChange={(v) => patch({ storyStats: v })} />
+              </>
+            )}
+          </TranslationFields>
+          {errors.translations ? <p className="text-sm text-destructive">Confira as traduções: {errors.translations}</p> : null}
           <div>
-            <label className="text-sm font-medium" htmlFor="brand">Accent colour</label>
-            <p className="text-xs text-ink-soft">Used for small highlights like the cart count and sold-out labels.</p>
+            <label className="text-sm font-medium" htmlFor="brand">Cor de destaque</label>
+            <p className="text-xs text-ink-soft">Usada em detalhes como o contador do carrinho e o selo de esgotado.</p>
             <div className="mt-2 flex items-center gap-3">
               <input id="brand" type="color" value={s.brandAccent} onChange={(e) => set("brandAccent", e.target.value)} className="h-11 w-16 cursor-pointer rounded-lg bg-transparent" />
               <span className="tabular text-sm text-ink-soft">{s.brandAccent}</span>
@@ -165,21 +183,21 @@ function SettingsPage() {
         )}
       >
         <div className="mx-auto flex max-w-[1200px] items-center justify-end gap-3 sm:px-4">
-          <span className="mr-auto hidden text-sm text-ink-soft sm:inline">Unsaved changes</span>
+          <span className="mr-auto hidden text-sm text-ink-soft sm:inline">Alterações não salvas</span>
           <button
             type="button"
             onClick={() => {
               setS(settings)
-              setMoney({ deliveryFee: (settings.deliveryFeeCents / 100).toFixed(2), deliveryMinimum: (settings.deliveryMinimumCents / 100).toFixed(2) })
+              setMoney({ deliveryFee: priceInput(settings.deliveryFeeCents), deliveryMinimum: priceInput(settings.deliveryMinimumCents) })
               setErrors({})
             }}
             className="h-11 shrink-0 rounded-full px-4 text-sm font-medium whitespace-nowrap"
           >
-            Discard
+            Descartar
           </button>
           <button type="submit" disabled={saving} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-6 text-sm font-medium whitespace-nowrap text-paper disabled:opacity-60">
             {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-            Save changes
+            Salvar alterações
           </button>
         </div>
       </div>
@@ -187,11 +205,31 @@ function SettingsPage() {
   )
 }
 
+/** Up to three "number + caption" highlights. Removing both fields removes the highlight. */
+function StatFields({ legend, value, onChange }: { legend: string; value: StoryStat[]; onChange: (v: StoryStat[]) => void }) {
+  const set = (i: number, patch: Partial<StoryStat>) => {
+    const next = [0, 1, 2].map((n) => ({ ...(value[n] ?? { value: "", label: "" }), ...(n === i ? patch : {}) }))
+    onChange(next.filter((s) => s.value || s.label))
+  }
+  const id = legend.replace(/\W+/g, "-")
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium">{legend}</legend>
+      {[0, 1, 2].map((i) => (
+        <div key={`${id}-${i}`} className="mt-2 grid grid-cols-[5rem_minmax(0,1fr)] gap-2">
+          <input aria-label={`${legend}: número ${i + 1}`} maxLength={8} value={value[i]?.value ?? ""} onChange={(e) => set(i, { value: e.target.value })} className="h-11 rounded-xl bg-bone px-3 ring-1 ring-ink/12" />
+          <input aria-label={`${legend}: legenda ${i + 1}`} maxLength={40} value={value[i]?.label ?? ""} onChange={(e) => set(i, { label: e.target.value })} className="h-11 rounded-xl bg-bone px-3 ring-1 ring-ink/12" />
+        </div>
+      ))}
+    </fieldset>
+  )
+}
+
 function sectionOf(field: string) {
   if (["name", "tagline", "description", "logoUrl"].includes(field)) return "restaurant"
   if (["hours", "timezone", "currency", "locale"].includes(field)) return "hours"
   if (["orderingEnabled", "pickupEnabled", "deliveryEnabled", "deliveryFeeCents", "deliveryMinimumCents", "prepMinutes", "deliveryNote"].includes(field)) return "ordering"
-  if (["heroTitle", "heroIntro", "storyTitle", "storyBody", "brandAccent"].includes(field)) return "website"
+  if (["heroTitle", "heroIntro", "storyTitle", "storyBody", "storyStats", "translations", "brandAccent"].includes(field)) return "website"
   return "contact"
 }
 

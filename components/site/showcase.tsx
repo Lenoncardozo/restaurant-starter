@@ -1,5 +1,6 @@
 "use client"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { useMemo } from "react"
 import { Plus } from "lucide-react"
 import { DishOrbitCarousel, type OrbitDish } from "@/components/ui/dish-orbit-carousel"
@@ -7,10 +8,10 @@ import { useStore } from "@/components/providers/store-provider"
 import { useCart } from "@/components/providers/cart-provider"
 import { useDishDialog } from "@/components/providers/dish-dialog-provider"
 import { formatPrice } from "@/lib/money"
-import { ALLERGEN_LABELS, DIETARY_LABELS } from "@/lib/labels"
 
 /** Connects the presentational carousel to the menu, cart and dish details. */
 export function Showcase() {
+  const { t, locale } = useLocale()
   const { dishes, settings } = useStore()
   const { add } = useCart()
   const { openDish } = useDishDialog()
@@ -36,16 +37,17 @@ export function Showcase() {
   )
 
   if (!items.length) return null
-  // Remount when the line-up changes (dashboard edits) so the stage starts clean.
-  const key = picked.map((d) => d.id).join("|")
+  // Remount when the line-up or the language changes, so the stage starts clean.
+  const key = `${locale}:${picked.map((d) => d.id).join("|")}`
 
   return (
     <div id="plates">
-      <h2 className="sr-only">Tonight&apos;s plates</h2>
+      <h2 className="sr-only">{t.showcase.heading}</h2>
       <DishOrbitCarousel
         key={key}
         dishes={items}
         skipTo="#menu"
+        labels={t.showcase}
         renderDetails={(item) => {
           const d = picked.find((x) => x.id === item.id)!
           return (
@@ -55,13 +57,13 @@ export function Showcase() {
                   {formatPrice(d.priceCents, settings.currency, settings.locale)}
                 </span>
                 {d.dietary.length ? (
-                  <ul className="flex flex-wrap gap-1.5" aria-label="Dietary">
-                    {d.dietary.map((t) => (
+                  <ul className="flex flex-wrap gap-1.5" aria-label={t.showcase.dietaryLabel}>
+                    {d.dietary.map((tag) => (
                       <li
-                        key={t}
+                        key={tag}
                         className="rounded-full bg-paper/80 px-2.5 py-1 text-xs font-medium text-ink ring-1 ring-ink/10"
                       >
-                        {DIETARY_LABELS[t].label}
+                        {t.dietary[tag].label}
                       </li>
                     ))}
                   </ul>
@@ -69,8 +71,8 @@ export function Showcase() {
               </div>
               <p className="mt-3 text-sm text-ink-soft">
                 {d.allergens.length
-                  ? `Contains ${d.allergens.map((a) => ALLERGEN_LABELS[a].toLowerCase()).join(", ")}`
-                  : "No major allergens"}
+                  ? t.showcase.contains(d.allergens.map((a) => t.allergens[a].toLowerCase()).join(", "))
+                  : t.showcase.noAllergens}
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 {d.available && settings.orderingEnabled ? (
@@ -80,11 +82,11 @@ export function Showcase() {
                     className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[0.9375rem] font-medium text-paper transition hover:bg-ink/85"
                   >
                     <Plus className="size-4" />
-                    Add to order
+                    {t.showcase.add}
                   </button>
                 ) : (
                   <span className="inline-flex h-12 items-center rounded-full bg-paper/70 px-5 text-[0.9375rem] font-medium text-ink-soft ring-1 ring-ink/10">
-                    {d.available ? "Online ordering paused" : "Sold out tonight"}
+                    {d.available ? t.showcase.paused : t.showcase.soldOut}
                   </span>
                 )}
                 <button
@@ -92,7 +94,7 @@ export function Showcase() {
                   onClick={() => openDish(d.id)}
                   className="inline-flex h-12 items-center rounded-full px-5 text-[0.9375rem] font-medium text-ink ring-1 ring-ink/20 transition hover:bg-ink/5"
                 >
-                  Ingredients & allergens
+                  {t.showcase.details}
                 </button>
               </div>
             </div>

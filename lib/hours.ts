@@ -3,13 +3,30 @@ import { DAY_KEYS, type DayKey, type OpeningHours } from "./types"
 const JS_DAY_TO_KEY: DayKey[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
 
 export const DAY_LABELS: Record<DayKey, string> = {
-  mon: "Monday",
-  tue: "Tuesday",
-  wed: "Wednesday",
-  thu: "Thursday",
-  fri: "Friday",
-  sat: "Saturday",
-  sun: "Sunday",
+  mon: "Segunda-feira",
+  tue: "Terça-feira",
+  wed: "Quarta-feira",
+  thu: "Quinta-feira",
+  fri: "Sexta-feira",
+  sat: "Sábado",
+  sun: "Domingo",
+}
+
+/** The words used to describe the opening status, one set per language. */
+export type StatusWords = {
+  openUntil: (time: string) => string
+  closed: string
+  opensAt: (time: string) => string
+  opensTomorrow: (time: string) => string
+  opensDay: (day: DayKey, time: string) => string
+}
+
+const PT_STATUS: StatusWords = {
+  openUntil: (t) => `Aberto agora · até ${t}`,
+  closed: "Fechado",
+  opensAt: (t) => `Fechado · abre às ${t}`,
+  opensTomorrow: (t) => `Fechado · abre amanhã às ${t}`,
+  opensDay: (d, t) => `Fechado · abre ${DAY_LABELS[d].toLowerCase()} às ${t}`,
 }
 
 const toMinutes = (hhmm: string) => {
@@ -78,12 +95,12 @@ export function openStatus(hours: OpeningHours, date: Date, timeZone: string): O
   return { open: false, opensAt: null, opensDay: null }
 }
 
-export function describeStatus(status: OpenStatus, today: DayKey): string {
-  if (status.open) return `Open now · until ${status.closesAt}`
-  if (!status.opensAt || !status.opensDay) return "Closed"
-  if (status.opensDay === today) return `Closed · opens at ${status.opensAt}`
-  if (status.opensDay === nextDay(today)) return `Closed · opens tomorrow ${status.opensAt}`
-  return `Closed · opens ${DAY_LABELS[status.opensDay]} ${status.opensAt}`
+export function describeStatus(status: OpenStatus, today: DayKey, words: StatusWords = PT_STATUS): string {
+  if (status.open) return words.openUntil(status.closesAt)
+  if (!status.opensAt || !status.opensDay) return words.closed
+  if (status.opensDay === today) return words.opensAt(status.opensAt)
+  if (status.opensDay === nextDay(today)) return words.opensTomorrow(status.opensAt)
+  return words.opensDay(status.opensDay, status.opensAt)
 }
 
 /** Last bookable time is this many minutes before closing (matches the slot list). */

@@ -23,7 +23,7 @@ import type { AdminSnapshot, Result } from "@/lib/admin/backend"
 
 const ok = <T,>(data: T): Result<T> => ({ ok: true, data })
 const fail = (message: string, fields?: Record<string, string>) => ({ ok: false as const, message, fields })
-const NOT_ADMIN = "Your session has expired, or this account isn't an admin. Please sign in again."
+const NOT_ADMIN = "Sua sessão expirou ou esta conta não é de administrador. Entre novamente."
 
 async function requireAdmin() {
   if (!IS_LIVE) return null
@@ -72,16 +72,16 @@ export async function signIn(_prev: unknown, formData: FormData): Promise<{ mess
   const creds = z
     .object({ email: z.string().trim().email(), password: z.string().min(6).max(200) })
     .safeParse({ email: formData.get("email"), password: formData.get("password") })
-  if (!creds.success) return { message: "Enter your email and password." }
+  if (!creds.success) return { message: "Informe e-mail e senha." }
 
   const { createSessionClient } = await import("@/lib/supabase/server")
   const db = await createSessionClient()
   const { error } = await db.auth.signInWithPassword(creds.data)
-  if (error) return { message: "That email and password don't match an account." }
+  if (error) return { message: "E-mail ou senha não conferem." }
   const session = await requireAdmin()
   if (!session) {
     await db.auth.signOut()
-    return { message: "This account isn't an admin yet. Add it to the admins table (see the setup guide)." }
+    return { message: "Esta conta ainda não é administradora. Adicione-a à tabela admins (veja o guia de instalação)." }
   }
   redirect("/admin")
 }
@@ -112,7 +112,7 @@ export async function adminLoad(): Promise<Result<AdminSnapshot>> {
     const [catalog, orders] = await Promise.all([readCatalog(s.db), readOrders(s.db)])
     return ok({ ...catalog, orders })
   } catch (e) {
-    return fail(e instanceof Error ? e.message : "Could not load data.")
+    return fail(e instanceof Error ? e.message : "Não foi possível carregar os dados.")
   }
 }
 
@@ -122,7 +122,7 @@ export async function adminLoadOrders(): Promise<Result<Order[]>> {
   try {
     return ok(await readOrders(s.db))
   } catch (e) {
-    return fail(e instanceof Error ? e.message : "Could not load orders.")
+    return fail(e instanceof Error ? e.message : "Não foi possível carregar os pedidos.")
   }
 }
 
@@ -132,14 +132,14 @@ export async function adminSaveDish(input: DishInput): Promise<Result<Dish>> {
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
   const parsed = dishInputSchema.safeParse(input)
-  if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error))
-  if (parsed.data.imageUrl?.startsWith("data:")) return fail("Please upload the photo again.")
+  if (!parsed.success) return fail("Confira os campos destacados.", fieldErrors(parsed.error))
+  if (parsed.data.imageUrl?.startsWith("data:")) return fail("Envie a foto novamente.")
   const { id, ...rest } = parsed.data
   const row = fromDish(rest)
   const previous = id ? (await s.db.from("dishes").select("image_url").eq("id", id).maybeSingle()).data : null
   const q = id ? s.db.from("dishes").update(row).eq("id", id) : s.db.from("dishes").insert(row)
   const { data, error } = await q.select("*").single()
-  if (error) return fail(`Couldn't save the dish: ${error.message}`)
+  if (error) return fail(`Não foi possível salvar o prato: ${error.message}`)
   if (previous?.image_url && previous.image_url !== row.image_url) await removeUnusedImage(s.db, previous.image_url)
   storefrontChanged()
   return ok(toDish(data as DishRow))
@@ -149,7 +149,7 @@ export async function adminDeleteDish(id: string): Promise<Result> {
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
   const { data: deleted, error } = await s.db.from("dishes").delete().eq("id", id).select("image_url").maybeSingle()
-  if (error) return fail(`Couldn't delete the dish: ${error.message}`)
+  if (error) return fail(`Não foi possível excluir o prato: ${error.message}`)
   await removeUnusedImage(s.db, deleted?.image_url)
   storefrontChanged()
   return ok(undefined)
@@ -161,10 +161,10 @@ export async function adminReorderDishes(ids: string[]): Promise<Result> {
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
   const parsed = idList.safeParse(ids)
-  if (!parsed.success) return fail("Invalid order.")
+  if (!parsed.success) return fail("Ordem inválida.")
   const results = await Promise.all(parsed.data.map((id, position) => s.db.from("dishes").update({ position }).eq("id", id)))
   const error = results.find((r) => r.error)?.error
-  if (error) return fail(`Couldn't reorder: ${error.message}`)
+  if (error) return fail(`Não foi possível reordenar: ${error.message}`)
   storefrontChanged()
   return ok(undefined)
 }
@@ -173,11 +173,11 @@ export async function adminSaveCategory(input: CategoryInput): Promise<Result<Ca
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
   const parsed = categoryInputSchema.safeParse(input)
-  if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error))
+  if (!parsed.success) return fail("Confira os campos destacados.", fieldErrors(parsed.error))
   const { id, ...row } = parsed.data
   const q = id ? s.db.from("categories").update(row).eq("id", id) : s.db.from("categories").insert(row)
-  const { data, error } = await q.select("id,name,note,position").single()
-  if (error) return fail(`Couldn't save the category: ${error.message}`)
+  const { data, error } = await q.select("id,name,note,position,translations").single()
+  if (error) return fail(`Não foi possível salvar a categoria: ${error.message}`)
   storefrontChanged()
   return ok(toCategory(data))
 }
@@ -186,7 +186,7 @@ export async function adminDeleteCategory(id: string): Promise<Result> {
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
   const { error } = await s.db.from("categories").delete().eq("id", id)
-  if (error) return fail(`Couldn't delete the category: ${error.message}`)
+  if (error) return fail(`Não foi possível excluir a categoria: ${error.message}`)
   storefrontChanged()
   return ok(undefined)
 }
@@ -195,10 +195,10 @@ export async function adminReorderCategories(ids: string[]): Promise<Result> {
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
   const parsed = idList.safeParse(ids)
-  if (!parsed.success) return fail("Invalid order.")
+  if (!parsed.success) return fail("Ordem inválida.")
   const results = await Promise.all(parsed.data.map((id, position) => s.db.from("categories").update({ position }).eq("id", id)))
   const error = results.find((r) => r.error)?.error
-  if (error) return fail(`Couldn't reorder: ${error.message}`)
+  if (error) return fail(`Não foi possível reordenar: ${error.message}`)
   storefrontChanged()
   return ok(undefined)
 }
@@ -208,13 +208,13 @@ export async function adminReorderCategories(ids: string[]): Promise<Result> {
 export async function adminUpdateOrderStatus(id: string, status: OrderStatus): Promise<Result<Order>> {
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
-  if (!z.string().uuid().safeParse(id).success || !ORDER_STATUSES.includes(status)) return fail("Invalid request.")
+  if (!z.string().uuid().safeParse(id).success || !ORDER_STATUSES.includes(status)) return fail("Pedido inválido.")
 
   const { data: current, error: readError } = await s.db.from("orders").select("status").eq("id", id).maybeSingle()
-  if (readError || !current) return fail("That order no longer exists.")
+  if (readError || !current) return fail("Esse pedido não existe mais.")
   const from = current.status as OrderStatus
   if (!canTransition(from, status)) {
-    return fail(`This order is already ${STATUS_LABELS[from].toLowerCase()} — refresh to see the latest.`)
+    return fail(`Este pedido já está ${STATUS_LABELS[from].toLowerCase()}. Atualize para ver o mais recente.`)
   }
   // Only update if nobody else changed it in the meantime.
   const { data, error } = await s.db
@@ -224,8 +224,8 @@ export async function adminUpdateOrderStatus(id: string, status: OrderStatus): P
     .eq("status", from)
     .select(ORDER_SELECT)
     .maybeSingle()
-  if (error) return fail(`Couldn't update the order: ${error.message}`)
-  if (!data) return fail("Someone else just updated this order. Refresh to see the latest.")
+  if (error) return fail(`Não foi possível atualizar o pedido: ${error.message}`)
+  if (!data) return fail("Outra pessoa acabou de atualizar este pedido. Atualize para ver o mais recente.")
   return ok(toOrder(data as OrderRow))
 }
 
@@ -235,11 +235,11 @@ export async function adminSaveSettings(settings: Settings): Promise<Result<Sett
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
   const parsed = settingsSchema.safeParse(settings)
-  if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error))
-  if (parsed.data.logoUrl?.startsWith("data:")) return fail("Please upload the logo again.")
+  if (!parsed.success) return fail("Confira os campos destacados.", fieldErrors(parsed.error))
+  if (parsed.data.logoUrl?.startsWith("data:")) return fail("Envie o logo novamente.")
   const { data: before } = await s.db.from("settings").select("data").eq("id", 1).maybeSingle()
   const { error } = await s.db.from("settings").upsert({ id: 1, data: parsed.data })
-  if (error) return fail(`Couldn't save settings: ${error.message}`)
+  if (error) return fail(`Não foi possível salvar os ajustes: ${error.message}`)
   const oldLogo = (before?.data as { logoUrl?: string } | null)?.logoUrl
   if (oldLogo && oldLogo !== parsed.data.logoUrl) await removeUnusedImage(s.db, oldLogo)
   storefrontChanged()
@@ -276,13 +276,13 @@ export async function adminUploadImage(formData: FormData): Promise<Result<strin
   if (!s) return fail(NOT_ADMIN)
   const file = formData.get("file")
   const kind = formData.get("kind") === "logo" ? "logos" : "dishes"
-  if (!(file instanceof File)) return fail("No file received.")
+  if (!(file instanceof File)) return fail("Nenhum arquivo recebido.")
   const ext = IMAGE_TYPES[file.type]
-  if (!ext) return fail("Please upload a JPG, PNG, WebP or AVIF image.")
-  if (file.size > 4 * 1024 * 1024) return fail("Images must be under 4 MB.")
+  if (!ext) return fail("Envie uma imagem JPG, PNG, WebP ou AVIF.")
+  if (file.size > 4 * 1024 * 1024) return fail("A imagem precisa ter menos de 4 MB.")
   // Don't trust the declared type alone: check the file really starts like that image format.
   if (!matchesImageSignature(new Uint8Array(await file.slice(0, 16).arrayBuffer()), file.type)) {
-    return fail("That file isn't a valid image. Please upload a JPG, PNG, WebP or AVIF photo.")
+    return fail("Esse arquivo não é uma imagem válida. Envie uma foto JPG, PNG, WebP ou AVIF.")
   }
 
   const path = `${kind}/${randomUUID()}.${ext}`
@@ -291,7 +291,7 @@ export async function adminUploadImage(formData: FormData): Promise<Result<strin
     cacheControl: "31536000",
     upsert: false,
   })
-  if (error) return fail(`Upload failed: ${error.message}`)
+  if (error) return fail(`Falha no envio: ${error.message}`)
   const { data } = s.db.storage.from(STORAGE_BUCKET).getPublicUrl(path)
   return ok(data.publicUrl)
 }
@@ -303,19 +303,19 @@ export async function adminImportSampleMenu(): Promise<Result> {
   const s = await requireAdmin()
   if (!s) return fail(NOT_ADMIN)
   const { count } = await s.db.from("dishes").select("id", { count: "exact", head: true })
-  if ((count ?? 0) > 0) return fail("Your menu already has dishes, so the sample wasn't imported.")
+  if ((count ?? 0) > 0) return fail("Seu cardápio já tem pratos, então o exemplo não foi importado.")
 
   const { data: cats, error: catError } = await s.db
     .from("categories")
-    .insert(seedCategories.map(({ name, note, position }) => ({ name, note, position })))
+    .insert(seedCategories.map(({ name, note, position, translations }) => ({ name, note, position, translations })))
     .select("id,position")
-  if (catError) return fail(`Import failed: ${catError.message}`)
+  if (catError) return fail(`Falha na importação: ${catError.message}`)
   const idFor = new Map(seedCategories.map((c) => [c.id, cats.find((x) => x.position === c.position)?.id ?? null]))
 
   const { error: dishError } = await s.db.from("dishes").insert(
     seedDishes.map(({ id: _id, ...d }) => fromDish({ ...d, categoryId: d.categoryId ? (idFor.get(d.categoryId) ?? null) : null })),
   )
-  if (dishError) return fail(`Import failed: ${dishError.message}`)
+  if (dishError) return fail(`Falha na importação: ${dishError.message}`)
 
   const { data: existing } = await s.db.from("settings").select("data").eq("id", 1).maybeSingle()
   if (!existing || !existing.data || Object.keys(existing.data).length === 0) {

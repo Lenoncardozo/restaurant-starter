@@ -1,14 +1,14 @@
 const cache = new Map<string, Intl.NumberFormat>()
 
-/** Format integer cents as a localized price, e.g. 2950 -> "€29.50". */
-export function formatPrice(cents: number, currency = "EUR", locale = "en-IE"): string {
+/** Format integer cents as a localized price, e.g. 2950 -> "R$ 29,50". */
+export function formatPrice(cents: number, currency = "BRL", locale = "pt-BR"): string {
   const key = `${locale}|${currency}`
   let fmt = cache.get(key)
   if (!fmt) {
     try {
       fmt = new Intl.NumberFormat(locale, { style: "currency", currency })
     } catch {
-      fmt = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" })
+      fmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
     }
     cache.set(key, fmt)
   }
@@ -19,8 +19,15 @@ export function formatPrice(cents: number, currency = "EUR", locale = "en-IE"): 
 }
 
 /** Parse a price typed by the owner ("12", "12.5", "12,50") into cents. */
+/** A stored amount as it is typed in Brazil, for price fields: 4590 -> "45,90" */
+export function priceInput(cents: number) {
+  return (cents / 100).toFixed(2).replace(".", ",")
+}
+
 export function parsePriceToCents(input: string): number | null {
-  const cleaned = input.trim().replace(/[^\d.,]/g, "").replace(",", ".")
+  let cleaned = input.trim().replace(/[^\d.,]/g, "")
+  // "1.250,50": with a decimal comma, the dots are thousands separators.
+  cleaned = cleaned.includes(",") ? cleaned.replace(/\./g, "").replace(",", ".") : cleaned
   if (!cleaned) return null
   const value = Number(cleaned)
   if (!Number.isFinite(value) || value < 0 || value > 100000) return null

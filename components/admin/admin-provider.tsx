@@ -52,7 +52,7 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
 
   const handleAuth = useCallback(
     (message: string) => {
-      if (mode === "live" && /session|admin/i.test(message)) router.replace("/admin/login")
+      if (mode === "live" && /sessão|administrador/i.test(message)) router.replace("/admin/login")
     },
     [mode, router],
   )
@@ -80,9 +80,9 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
     if (known) {
       const fresh = res.data.filter((o) => !known.has(o.id))
       if (fresh.length) {
-        toast(fresh.length === 1 ? `New order #${fresh[0].number} from ${fresh[0].customerName}` : `${fresh.length} new orders`, {
+        toast(fresh.length === 1 ? `Novo pedido #${fresh[0].number} de ${fresh[0].customerName}` : `${fresh.length} novos pedidos`, {
           id: "new-orders",
-          action: { label: "Open", onClick: () => router.push("/admin/orders") },
+          action: { label: "Abrir", onClick: () => router.push("/admin/orders") },
         })
       }
     }
@@ -133,7 +133,7 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
             : [...d.dishes, res.data],
         }))
       }
-      return report(res, input.id ? "Dish saved" : "Dish added")
+      return report(res, input.id ? "Prato salvo" : "Prato adicionado")
     },
     [backend, update, report],
   )
@@ -153,7 +153,7 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
     async (id: string) => {
       const res = await backend.deleteDish(id)
       if (res.ok) update((d) => ({ ...d, dishes: d.dishes.filter((x) => x.id !== id) }))
-      return report(res, "Dish deleted")
+      return report(res, "Prato excluído")
     },
     [backend, update, report],
   )
@@ -193,7 +193,7 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
             : [...d.categories, res.data],
         }))
       }
-      return report(res, input.id ? "Category saved" : "Category added")
+      return report(res, input.id ? "Categoria salva" : "Categoria adicionada")
     },
     [backend, update, report],
   )
@@ -208,7 +208,7 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
           dishes: d.dishes.map((x) => (x.categoryId === id ? { ...x, categoryId: null } : x)),
         }))
       }
-      return report(res, "Category deleted")
+      return report(res, "Categoria excluída")
     },
     [backend, update, report],
   )
@@ -243,7 +243,7 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
     async (settings: Settings) => {
       const res = await backend.saveSettings(settings)
       if (res.ok) update((d) => ({ ...d, settings: res.data }))
-      return report(res, "Settings saved")
+      return report(res, "Ajustes salvos")
     },
     [backend, update, report],
   )
@@ -251,7 +251,7 @@ export function AdminProvider({ mode, children }: { mode: "demo" | "live"; child
   const resetDemo = useCallback(async () => {
     clearDemoDb()
     await reload()
-    toast.success("Demo data reset to the sample restaurant")
+    toast.success("Demonstração zerada para o restaurante de exemplo")
   }, [reload])
 
   const value = useMemo<Admin>(

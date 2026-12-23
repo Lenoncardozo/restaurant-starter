@@ -33,7 +33,7 @@ export const demoBackend: AdminBackend = {
 
   async saveDish(input) {
     const parsed = dishInputSchema.safeParse(input)
-    if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error))
+    if (!parsed.success) return fail("Confira os campos destacados.", fieldErrors(parsed.error))
     const db = current()
     const dish = { ...parsed.data, id: parsed.data.id ?? demoId("dish") }
     const exists = db.dishes.some((d) => d.id === dish.id)
@@ -55,7 +55,7 @@ export const demoBackend: AdminBackend = {
 
   async saveCategory(input) {
     const parsed = categoryInputSchema.safeParse(input)
-    if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error))
+    if (!parsed.success) return fail("Confira os campos destacados.", fieldErrors(parsed.error))
     const db = current()
     const cat = { ...parsed.data, id: parsed.data.id ?? demoId("cat") }
     const exists = db.categories.some((c) => c.id === cat.id)
@@ -82,9 +82,9 @@ export const demoBackend: AdminBackend = {
   async updateOrderStatus(id, status) {
     const db = current()
     const order = db.orders.find((o) => o.id === id)
-    if (!order) return fail("That order no longer exists.")
+    if (!order) return fail("Esse pedido não existe mais.")
     if (!canTransition(order.status, status)) {
-      return fail(`An order that is ${STATUS_LABELS[order.status].toLowerCase()} can't be marked ${STATUS_LABELS[status].toLowerCase()}.`)
+      return fail(`Um pedido ${STATUS_LABELS[order.status].toLowerCase()} não pode ser marcado como ${STATUS_LABELS[status].toLowerCase()}.`)
     }
     const next = { ...order, status, updatedAt: new Date().toISOString() }
     // Orders are not "edits" to the menu, so don't flip the edited flag.
@@ -94,13 +94,13 @@ export const demoBackend: AdminBackend = {
 
   async saveSettings(settings) {
     const parsed = settingsSchema.safeParse(settings)
-    if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error))
+    if (!parsed.success) return fail("Confira os campos destacados.", fieldErrors(parsed.error))
     const res = commit({ ...current(), settings: parsed.data })
     return res.ok ? ok(parsed.data) : res
   },
 
   async uploadImage(file) {
-    if (file.size > 1_500_000) return fail("That image is too large for demo storage.")
+    if (file.size > 1_500_000) return fail("A imagem é grande demais para o modo de demonstração.")
     const url = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader()
       reader.onload = () => resolve(String(reader.result))

@@ -1,14 +1,15 @@
 "use client"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { ArrowUpRight, Mail, Phone } from "lucide-react"
 import { useStore } from "@/components/providers/store-provider"
-import { DAY_LABELS } from "@/lib/hours"
 import { formatPrice } from "@/lib/money"
 import { DAY_KEYS } from "@/lib/types"
 import { useOpenStatus } from "./open-status"
 import { cn } from "@/lib/utils"
 
 export function Visit() {
+  const { t } = useLocale()
   const { settings } = useStore()
   const status = useOpenStatus()
   const fmt = (c: number) => formatPrice(c, settings.currency, settings.locale)
@@ -16,14 +17,14 @@ export function Visit() {
   return (
     <section id="visit" className="scroll-mt-16 bg-bone">
       <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-8 md:py-28 lg:px-12">
-        <p className="eyebrow text-ink-soft">Visit & contact</p>
+        <p className="eyebrow text-ink-soft">{t.visit.eyebrow}</p>
         <h2 className="mt-3 max-w-3xl font-display text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.98] tracking-[-0.02em]">
-          Come to the counter, or let us come to you.
+          {t.visit.title}
         </h2>
 
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-3xl bg-paper p-7 ring-1 ring-ink/5">
-            <h3 className="eyebrow text-ink-soft">Address</h3>
+            <h3 className="eyebrow text-ink-soft">{t.visit.address}</h3>
             <address className="mt-4 font-display text-2xl leading-snug not-italic">
               {settings.addressLine}
               <br />
@@ -36,7 +37,7 @@ export function Visit() {
                 rel="noreferrer"
                 className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-paper"
               >
-                Open in Maps
+                {t.visit.maps}
                 <ArrowUpRight className="size-4" />
               </a>
             ) : null}
@@ -58,10 +59,10 @@ export function Visit() {
 
           <div className="rounded-3xl bg-paper p-7 ring-1 ring-ink/5">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="eyebrow text-ink-soft">Opening hours</h3>
+              <h3 className="eyebrow text-ink-soft">{t.visit.hours}</h3>
               {status ? (
                 <span className={cn("text-xs font-semibold", status.status.open ? "text-[#2f7a3d]" : "text-brand")}>
-                  {status.status.open ? "Open now" : "Closed now"}
+                  {status.status.open ? t.visit.openNow : t.visit.closedNow}
                 </span>
               ) : null}
             </div>
@@ -78,10 +79,10 @@ export function Visit() {
                     )}
                   >
                     <dt className="flex items-center gap-2">
-                      {DAY_LABELS[day]}
-                      {isToday ? <span className="rounded-full bg-ink px-2 py-0.5 text-[0.625rem] tracking-wider text-paper uppercase">Today</span> : null}
+                      {t.days[day]}
+                      {isToday ? <span className="rounded-full bg-ink px-2 py-0.5 text-[0.625rem] tracking-wider text-paper uppercase">{t.visit.today}</span> : null}
                     </dt>
-                    <dd className="tabular text-ink-soft">{h.closed ? "Closed" : `${h.open} – ${h.close}`}</dd>
+                    <dd className="tabular text-ink-soft">{h.closed ? t.visit.closed : `${h.open} – ${h.close}`}</dd>
                   </div>
                 )
               })}
@@ -89,27 +90,27 @@ export function Visit() {
           </div>
 
           <div className="rounded-3xl bg-paper p-7 ring-1 ring-ink/5 md:col-span-2 lg:col-span-1">
-            <h3 className="eyebrow text-ink-soft">Ordering</h3>
+            <h3 className="eyebrow text-ink-soft">{t.visit.ordering}</h3>
             <ul className="mt-4 space-y-5 text-[0.9375rem]">
               <li>
-                <p className="font-display text-xl">Pickup</p>
+                <p className="font-display text-xl">{t.visit.pickup}</p>
                 <p className="mt-1 text-ink-soft">
                   {settings.pickupEnabled
-                    ? `Ready in about ${settings.prepMinutes} minutes. Pay at the counter by card or cash.`
-                    : "Not available online at the moment."}
+                    ? t.visit.pickupInfo(settings.prepMinutes)
+                    : t.visit.notAvailable}
                 </p>
               </li>
               <li className="border-t border-line pt-5">
-                <p className="font-display text-xl">Delivery</p>
+                <p className="font-display text-xl">{t.visit.delivery}</p>
                 <p className="mt-1 text-ink-soft">
                   {settings.deliveryEnabled
-                    ? `${fmt(settings.deliveryFeeCents)} delivery, ${fmt(settings.deliveryMinimumCents)} minimum. ${settings.deliveryNote}`
-                    : "Not available online at the moment."}
+                    ? `${t.visit.deliveryInfo(fmt(settings.deliveryFeeCents), fmt(settings.deliveryMinimumCents))} ${settings.deliveryNote}`
+                    : t.visit.notAvailable}
                 </p>
               </li>
               <li className="border-t border-line pt-5">
-                <p className="font-display text-xl">Allergies & large groups</p>
-                <p className="mt-1 text-ink-soft">Call us before you order and we&apos;ll talk you through it.</p>
+                <p className="font-display text-xl">{t.visit.allergies}</p>
+                <p className="mt-1 text-ink-soft">{t.visit.allergiesText}</p>
               </li>
             </ul>
           </div>

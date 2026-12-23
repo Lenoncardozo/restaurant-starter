@@ -29,6 +29,10 @@ The mode switches automatically when the Supabase environment variables are pres
 
 ---
 
+## Languages
+
+The website comes in Portuguese (Brazil, the default), English and Spanish; visitors switch with the flags in the top bar and their choice is remembered in the browser. The dashboard is in Portuguese. Interface texts live in `lib/i18n/messages.ts`. Menu and page texts are written in Portuguese, with optional English and Spanish versions edited in the dashboard; an empty translation shows the Portuguese text.
+
 ## The Profit Studio workflow
 
 1. **Get the starter**: copy this repository to your own GitHub account.

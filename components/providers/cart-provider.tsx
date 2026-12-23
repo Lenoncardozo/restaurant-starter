@@ -1,9 +1,10 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { MAX_QUANTITY } from "@/lib/checkout-schema"
 import type { Dish } from "@/lib/types"
+import { useLocale } from "./locale-provider"
 import { useStore } from "./store-provider"
 
 type Line = { dishId: string; quantity: number }
@@ -32,11 +33,11 @@ const KEY = "sorrel:cart:v1"
  * from the current menu, so a stale cart can never show an old price.
  */
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { t } = useLocale()
   const { dishes } = useStore()
   const [raw, setRaw] = useState<Line[]>([])
   const [ready, setReady] = useState(false)
   const [open, setOpen] = useState(false)
-  const loaded = useRef(false)
 
   useEffect(() => {
     try {
@@ -50,7 +51,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
         )
       }
     } catch {}
-    loaded.current = true
     setReady(true)
     const onStorage = (e: StorageEvent) => {
       if (e.key !== KEY) return
@@ -62,12 +62,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage)
   }, [])
 
+  // Write only once the saved cart is in state (`ready`), otherwise the empty
+  // starting state overwrites it before it is read back.
   useEffect(() => {
-    if (!loaded.current) return
+    if (!ready) return
     try {
       localStorage.setItem(KEY, JSON.stringify(raw))
     } catch {}
-  }, [raw])
+  }, [raw, ready])
 
   const byId = useMemo(() => new Map(dishes.map((d) => [d.id, d])), [dishes])
 
@@ -92,11 +94,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return [...prev, { dishId: dish.id, quantity: Math.min(MAX_QUANTITY, quantity) }]
     })
-    toast(capped ? `${dish.name} — that's the online maximum` : `${dish.name} added to your order`, {
+    toast(capped ? t.cart.maxed(dish.name) : t.cart.added(dish.name), {
       id: "cart-add",
-      action: { label: "View order", onClick: () => setOpen(true) },
+      action: { label: t.cart.view, onClick: () => setOpen(true) },
     })
-  }, [])
+  }, [t])
 
   const setQuantity = useCallback((dishId: string, quantity: number) => {
     setRaw((prev) =>

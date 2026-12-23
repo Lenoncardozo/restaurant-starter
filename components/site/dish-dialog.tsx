@@ -1,12 +1,12 @@
 "use client"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import { useState } from "react"
 import { Minus, Plus } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { useStore } from "@/components/providers/store-provider"
 import { useCart } from "@/components/providers/cart-provider"
 import { formatPrice } from "@/lib/money"
-import { ALLERGEN_LABELS, DIETARY_LABELS } from "@/lib/labels"
 import { MAX_QUANTITY } from "@/lib/checkout-schema"
 import type { Dish } from "@/lib/types"
 import { DishImage } from "./dish-image"
@@ -30,6 +30,7 @@ export function DishDialog({
 }
 
 function DishDialogBody({ dish, onDone }: { dish: Dish; onDone: () => void }) {
+  const { t } = useLocale()
   const { settings, categories } = useStore()
   const { add } = useCart()
   const [qty, setQty] = useState(1)
@@ -38,7 +39,7 @@ function DishDialogBody({ dish, onDone }: { dish: Dish; onDone: () => void }) {
   const fmt = (c: number) => formatPrice(c, settings.currency, settings.locale)
 
   return (
-      <DialogContent className="max-h-[calc(100svh-1.5rem)] max-w-[calc(100%-1.5rem)] gap-0 overflow-y-auto rounded-3xl bg-paper p-0 sm:max-w-[min(56rem,calc(100%-3rem))] md:grid md:grid-cols-2 md:overflow-hidden">
+      <DialogContent closeLabel={t.close} className="max-h-[calc(100svh-1.5rem)] max-w-[calc(100%-1.5rem)] gap-0 overflow-y-auto rounded-3xl bg-paper p-0 sm:max-w-[min(56rem,calc(100%-3rem))] md:grid md:grid-cols-2 md:overflow-hidden">
         <div
           className="relative grid place-items-center px-10 pt-10 pb-8 md:px-12 md:py-14"
           style={{ backgroundColor: `color-mix(in oklab, ${dish.accent} 55%, var(--bone))` }}
@@ -56,10 +57,10 @@ function DishDialogBody({ dish, onDone }: { dish: Dish; onDone: () => void }) {
           </DialogDescription>
 
           {dish.dietary.length ? (
-            <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Dietary">
-              {dish.dietary.map((t) => (
-                <li key={t} className="rounded-full bg-moss/8 px-2.5 py-1 text-xs font-semibold text-moss ring-1 ring-moss/20">
-                  {DIETARY_LABELS[t].label}
+            <ul className="mt-5 flex flex-wrap gap-1.5" aria-label={t.showcase.dietaryLabel}>
+              {dish.dietary.map((tag) => (
+                <li key={tag} className="rounded-full bg-moss/8 px-2.5 py-1 text-xs font-semibold text-moss ring-1 ring-moss/20">
+                  {t.dietary[tag].label}
                 </li>
               ))}
             </ul>
@@ -67,17 +68,17 @@ function DishDialogBody({ dish, onDone }: { dish: Dish; onDone: () => void }) {
 
           {dish.ingredients.length ? (
             <div className="mt-6">
-              <h3 className="eyebrow text-ink-soft">On the plate</h3>
+              <h3 className="eyebrow text-ink-soft">{t.dish.onPlate}</h3>
               <p className="mt-2 text-[0.9375rem] text-ink">{dish.ingredients.join(" · ")}</p>
             </div>
           ) : null}
 
           <div className="mt-5">
-            <h3 className="eyebrow text-ink-soft">Allergens</h3>
+            <h3 className="eyebrow text-ink-soft">{t.dish.allergens}</h3>
             <p className="mt-2 text-[0.9375rem] text-ink">
               {dish.allergens.length
-                ? dish.allergens.map((a) => ALLERGEN_LABELS[a]).join(", ")
-                : "None of the 14 major allergens"}
+                ? dish.allergens.map((a) => t.allergens[a]).join(", ")
+                : t.dish.none}
             </p>
           </div>
 
@@ -90,7 +91,7 @@ function DishDialogBody({ dish, onDone }: { dish: Dish; onDone: () => void }) {
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
                     className="grid size-12 place-items-center rounded-full disabled:opacity-30"
                     disabled={qty <= 1}
-                    aria-label="One fewer"
+                    aria-label={t.dish.fewer}
                   >
                     <Minus className="size-4" />
                   </button>
@@ -102,7 +103,7 @@ function DishDialogBody({ dish, onDone }: { dish: Dish; onDone: () => void }) {
                     onClick={() => setQty((q) => Math.min(MAX_QUANTITY, q + 1))}
                     className="grid size-12 place-items-center rounded-full disabled:opacity-30"
                     disabled={qty >= MAX_QUANTITY}
-                    aria-label="One more"
+                    aria-label={t.dish.more}
                   >
                     <Plus className="size-4" />
                   </button>
@@ -115,13 +116,13 @@ function DishDialogBody({ dish, onDone }: { dish: Dish; onDone: () => void }) {
                   }}
                   className="tabular inline-flex h-12 flex-1 items-center justify-between gap-3 rounded-full bg-ink px-6 text-[0.9375rem] font-medium text-paper transition hover:bg-ink/85"
                 >
-                  <span>Add to order</span>
+                  <span>{t.dish.add}</span>
                   <span>{fmt(dish.priceCents * qty)}</span>
                 </button>
               </>
             ) : (
               <p className="rounded-full bg-bone px-5 py-3 text-sm font-medium text-ink-soft">
-                {dish.available ? "Online ordering is paused right now." : "Sold out tonight — back soon."}
+                {dish.available ? t.dish.paused : t.dish.soldOut}
               </p>
             )}
           </div>

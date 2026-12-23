@@ -18,10 +18,10 @@ export const STATUS_STYLES: Record<OrderStatus, string> = {
 }
 
 const ACTION_LABELS: Partial<Record<OrderStatus, string>> = {
-  accepted: "Accept order",
-  preparing: "Start preparing",
-  ready: "Mark ready",
-  completed: "Complete",
+  accepted: "Aceitar pedido",
+  preparing: "Iniciar preparo",
+  ready: "Marcar como pronto",
+  completed: "Concluir",
 }
 
 export function StatusBadge({ status, className }: { status: OrderStatus; className?: string }) {
@@ -44,12 +44,12 @@ export function useNow(intervalMs = 30_000) {
 
 export function timeAgo(iso: string, now: number) {
   const mins = Math.round((now - new Date(iso).getTime()) / 60000)
-  if (mins < 1) return "just now"
-  if (mins < 60) return `${mins} min ago`
+  if (mins < 1) return "agora"
+  if (mins < 60) return `há ${mins} min`
   const hours = Math.round(mins / 60)
-  if (hours < 24) return `${hours} h ago`
+  if (hours < 24) return `há ${hours} h`
   const days = Math.round(hours / 24)
-  return `${days} d ago`
+  return `há ${days} d`
 }
 
 export function clockTime(iso: string, settings: Settings) {
@@ -101,12 +101,12 @@ export function OrderRow({
         <span className="tabular ml-auto shrink-0 font-medium">{formatPrice(order.totalCents, settings.currency, settings.locale)}</span>
       </div>
       <p className="mt-1 truncate text-sm text-ink-soft">
-        {items} {items === 1 ? "item" : "items"} · {order.items.map((i) => i.name).join(", ")}
+        {items} {items === 1 ? "item" : "itens"} · {order.items.map((i) => i.name).join(", ")}
       </p>
       {order.requestedTime ? (
         <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-ink">
           <Clock className="size-3.5" />
-          For {order.requestedTime}
+          Para {order.requestedTime}
         </p>
       ) : null}
     </button>
@@ -122,7 +122,7 @@ export function OrderDetail({ order, settings }: { order: Order; settings: Setti
   const canCancel = NEXT_STATUSES[order.status].includes("cancelled")
 
   async function go(status: OrderStatus) {
-    if (status === "cancelled" && !confirm(`Cancel order #${order.number}? Let ${order.customerName} know by phone.`)) return
+    if (status === "cancelled" && !confirm(`Cancelar o pedido #${order.number}? Avise ${order.customerName} por telefone.`)) return
     setBusy(status)
     await setOrderStatus(order, status)
     setBusy(null)
@@ -136,8 +136,8 @@ export function OrderDetail({ order, settings }: { order: Order; settings: Setti
         {order.demo ? <span className="rounded-full bg-ink/8 px-2 py-0.5 text-[0.6875rem] font-semibold tracking-wider text-ink-soft uppercase">Demo</span> : null}
       </div>
       <p className="mt-1 text-sm text-ink-soft">
-        Placed {clockTime(order.createdAt, settings)}
-        {order.updatedAt !== order.createdAt ? ` · updated ${clockTime(order.updatedAt, settings)}` : ""}
+        Feito em {clockTime(order.createdAt, settings)}
+        {order.updatedAt !== order.createdAt ? ` · atualizado em ${clockTime(order.updatedAt, settings)}` : ""}
       </p>
 
       {/* Actions */}
@@ -173,24 +173,24 @@ export function OrderDetail({ order, settings }: { order: Order; settings: Setti
               disabled={!!busy}
               className="inline-flex h-12 items-center justify-center rounded-full px-4 text-[0.9375rem] font-medium text-destructive hover:bg-destructive/8 disabled:opacity-60"
             >
-              Cancel order
+              Cancelar pedido
             </button>
           ) : null}
         </div>
       ) : (
-        <p className="mt-5 text-sm text-ink-soft">This order is {STATUS_LABELS[order.status].toLowerCase()}. No further steps.</p>
+        <p className="mt-5 text-sm text-ink-soft">Pedido {STATUS_LABELS[order.status].toLowerCase()}. Nada mais a fazer.</p>
       )}
 
       {/* Fulfillment */}
       <section className="mt-7 grid gap-4 rounded-2xl bg-bone p-4 sm:grid-cols-2">
         <div>
-          <h3 className="eyebrow text-ink-soft">{order.fulfillment === "delivery" ? "Delivery" : "Pickup"}</h3>
-          <p className="mt-1.5 font-medium">{order.requestedTime ? `Requested for ${order.requestedTime}` : "As soon as possible"}</p>
+          <h3 className="eyebrow text-ink-soft">{order.fulfillment === "delivery" ? "Entrega" : "Retirada"}</h3>
+          <p className="mt-1.5 font-medium">{order.requestedTime ? `Agendado para ${order.requestedTime}` : "O quanto antes"}</p>
           {order.fulfillment === "delivery" ? <p className="mt-1 text-sm whitespace-pre-line">{order.address}</p> : null}
-          <p className="mt-1 text-sm text-ink-soft">Pay on {order.fulfillment === "delivery" ? "delivery" : "pickup"}</p>
+          <p className="mt-1 text-sm text-ink-soft">Pagamento na {order.fulfillment === "delivery" ? "entrega" : "retirada"}</p>
         </div>
         <div>
-          <h3 className="eyebrow text-ink-soft">Customer</h3>
+          <h3 className="eyebrow text-ink-soft">Cliente</h3>
           <p className="mt-1.5 font-medium">{order.customerName}</p>
           <a href={`tel:${order.phone.replace(/[^\d+]/g, "")}`} className="mt-1 flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">
             <Phone className="size-3.5" />
@@ -214,7 +214,7 @@ export function OrderDetail({ order, settings }: { order: Order; settings: Setti
 
       {/* Items */}
       <section className="mt-6">
-        <h3 className="eyebrow text-ink-soft">Items</h3>
+        <h3 className="eyebrow text-ink-soft">Itens</h3>
         <ul className="mt-2">
           {order.items.map((i, idx) => (
             <li key={`${i.dishId}-${idx}`} className="flex items-baseline gap-3 border-b border-line py-3 text-[0.9375rem]">
@@ -233,12 +233,12 @@ export function OrderDetail({ order, settings }: { order: Order; settings: Setti
           </div>
           {order.deliveryFeeCents ? (
             <div className="flex justify-between text-ink-soft">
-              <dt>Delivery</dt>
+              <dt>Entrega</dt>
               <dd className="tabular">{fmt(order.deliveryFeeCents)}</dd>
             </div>
           ) : null}
           <div className="flex justify-between pt-1 text-lg font-semibold">
-            <dt>To collect</dt>
+            <dt>A receber</dt>
             <dd className="tabular">{fmt(order.totalCents)}</dd>
           </div>
         </dl>

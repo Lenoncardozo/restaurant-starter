@@ -1,9 +1,11 @@
 "use client"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import Image from "next/image"
 import { useStore } from "@/components/providers/store-provider"
 
 export function Story() {
+  const { t } = useLocale()
   const { settings } = useStore()
   if (!settings.storyTitle && !settings.storyBody) return null
   const paragraphs = settings.storyBody.split(/\n{2,}/).filter(Boolean)
@@ -15,7 +17,7 @@ export function Story() {
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem]">
             <Image
               src="/images/story/counter.webp"
-              alt="The counter at night, lamps lit over the bar"
+              alt={t.story.counterAlt}
               fill
               sizes="(min-width: 1024px) 45vw, 92vw"
               className="object-cover"
@@ -25,7 +27,7 @@ export function Story() {
             <div className="relative aspect-[3/4]">
               <Image
                 src="/images/story/dining-room.webp"
-                alt="Hanging plants over the dining tables"
+                alt={t.story.diningAlt}
                 fill
                 sizes="(min-width: 1024px) 20vw, 44vw"
                 className="object-cover"
@@ -35,7 +37,7 @@ export function Story() {
         </div>
 
         <div className="order-1 flex flex-col justify-center lg:order-2">
-          <p className="eyebrow text-moss-ink/60">Our story</p>
+          <p className="eyebrow text-moss-ink/60">{t.story.eyebrow}</p>
           <h2 className="mt-4 font-display text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.98] tracking-[-0.02em] text-balance">
             {settings.storyTitle}
           </h2>
@@ -44,21 +46,19 @@ export function Story() {
               <p key={i}>{p}</p>
             ))}
           </div>
-          <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-moss-ink/15 pt-8">
-            {[
-              ["3", "boats we buy from"],
-              ["1", "page of menu"],
-              ["0", "freezers"],
-            ].map(([n, label]) => (
-              <div key={label}>
-                <dt className="sr-only">{label}</dt>
-                <dd>
-                  <span className="block font-display text-5xl leading-none">{n}</span>
-                  <span className="mt-2 block text-sm text-moss-ink/65">{label}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {settings.storyStats.length ? (
+            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-moss-ink/15 pt-8">
+              {settings.storyStats.map(({ value, label }) => (
+                <div key={label}>
+                  <dt className="sr-only">{label}</dt>
+                  <dd>
+                    <span className="block font-display text-5xl leading-none">{value}</span>
+                    <span className="mt-2 block text-sm text-moss-ink/65">{label}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
       </div>
     </section>

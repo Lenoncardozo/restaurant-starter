@@ -1,14 +1,15 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { Loader2, Trash2 } from "lucide-react"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Switch } from "@/components/ui/switch"
 import { useAdmin, useAdminData } from "./admin-provider"
 import { ImageField } from "./image-field"
+import { TranslationFields } from "./translation-fields"
 import { ALLERGEN_LABELS, DIETARY_LABELS } from "@/lib/labels"
-import { parsePriceToCents } from "@/lib/money"
-import { ALLERGENS, DIETARY_TAGS, type Dish } from "@/lib/types"
+import { parsePriceToCents, priceInput } from "@/lib/money"
+import { ALLERGENS, DIETARY_TAGS, type Dish, type DishText } from "@/lib/types"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
@@ -37,7 +38,7 @@ function toDraft(d: Dish | null, nextPosition: number, categoryId: string | null
       position: nextPosition,
     }
   }
-  return { ...d, price: (d.priceCents / 100).toFixed(2), ingredientsText: d.ingredients.join(", ") }
+  return { ...d, price: priceInput(d.priceCents), ingredientsText: d.ingredients.join(", ") }
 }
 
 /** Average colour of a photo, lifted towards white so it works as a pastel placemat. */
@@ -105,7 +106,7 @@ export function DishEditor({
     e.preventDefault()
     const priceCents = parsePriceToCents(draft.price)
     if (priceCents === null) {
-      setErrors({ price: "Enter a price, e.g. 14.50" })
+      setErrors({ price: "Informe o preço. Ex.: 45,90" })
       return
     }
     setSaving(true)
@@ -115,6 +116,12 @@ export function DishEditor({
       priceCents,
       ingredients: ingredientsText.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 20),
       imageAlt: rest.imageAlt || rest.name,
+      translations: Object.fromEntries(
+        Object.entries(rest.translations ?? {}).map(([lang, text]) => [
+          lang,
+          { ...text, ingredients: (text.ingredients ?? []).map((s) => s.trim()).filter(Boolean).slice(0, 20) },
+        ]),
+      ),
     })
     setSaving(false)
     if (res.ok) onOpenChange(false)
@@ -129,28 +136,28 @@ export function DishEditor({
       >
         <form onSubmit={save} className="flex min-h-0 flex-1 flex-col" noValidate>
           <div className="border-b border-line px-5 py-5 sm:px-7">
-            <SheetTitle className="font-display text-2xl font-normal">{dish ? `Edit ${dish.name}` : "New dish"}</SheetTitle>
-            <SheetDescription>Changes appear on the website as soon as you save.</SheetDescription>
+            <SheetTitle className="font-display text-2xl font-normal">{dish ? `Editar ${dish.name}` : "Novo prato"}</SheetTitle>
+            <SheetDescription>As mudanças aparecem no site assim que você salvar.</SheetDescription>
           </div>
 
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-6 sm:px-7">
-            <ImageField label="Photo" kind="dish" value={draft.imageUrl} onChange={(v) => set("imageUrl", v)} />
+            <ImageField label="Foto" kind="dish" value={draft.imageUrl} onChange={(v) => set("imageUrl", v)} />
 
-            <Text label="Name" value={draft.name} onChange={(v) => set("name", v)} error={errors.name} required />
-            <Text label="Short line" hint="Shown under the name, e.g. “Beluga lentils, soft egg”" value={draft.tagline} onChange={(v) => set("tagline", v)} error={errors.tagline} />
-            <Text label="Description" value={draft.description} onChange={(v) => set("description", v)} error={errors.description} multiline />
+            <Text label="Nome" value={draft.name} onChange={(v) => set("name", v)} error={errors.name} required />
+            <Text label="Linha curta" hint="Aparece abaixo do nome. Ex.: “Lentilha negra, ovo mole”" value={draft.tagline} onChange={(v) => set("tagline", v)} error={errors.tagline} />
+            <Text label="Descrição" value={draft.description} onChange={(v) => set("description", v)} error={errors.description} multiline />
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Text label="Price" value={draft.price} onChange={(v) => set("price", v)} error={errors.price} inputMode="decimal" placeholder="0.00" />
+              <Text label="Preço" value={draft.price} onChange={(v) => set("price", v)} error={errors.price} inputMode="decimal" placeholder="0,00" />
               <div>
-                <label className="text-sm font-medium" htmlFor="dish-category">Category</label>
+                <label className="text-sm font-medium" htmlFor="dish-category">Categoria</label>
                 <select
                   id="dish-category"
                   value={draft.categoryId ?? ""}
                   onChange={(e) => set("categoryId", e.target.value || null)}
                   className="mt-1.5 h-11 w-full rounded-xl bg-bone px-3 text-[0.9375rem] ring-1 ring-ink/12 focus:ring-2 focus:ring-ink focus:outline-none"
                 >
-                  <option value="">No category</option>
+                  <option value="">Sem categoria</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
@@ -159,15 +166,15 @@ export function DishEditor({
             </div>
 
             <Text
-              label="Ingredients"
-              hint="Separate with commas. Shown in the dish details and around the plate in the showcase."
+              label="Ingredientes"
+              hint="Separe por vírgulas. Aparecem nos detalhes e ao redor do prato no destaque."
               value={draft.ingredientsText}
               onChange={(v) => set("ingredientsText", v)}
               error={errors.ingredients}
             />
 
             <fieldset>
-              <legend className="text-sm font-medium">Allergens</legend>
+              <legend className="text-sm font-medium">Alérgenos</legend>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {ALLERGENS.map((a) => (
                   <Chip key={a} on={draft.allergens.includes(a)} onClick={() => set("allergens", toggle(draft.allergens, a))}>
@@ -178,7 +185,7 @@ export function DishEditor({
             </fieldset>
 
             <fieldset>
-              <legend className="text-sm font-medium">Dietary</legend>
+              <legend className="text-sm font-medium">Restrições alimentares</legend>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {DIETARY_TAGS.map((t) => (
                   <Chip key={t} on={draft.dietary.includes(t)} onClick={() => set("dietary", toggle(draft.dietary, t))}>
@@ -189,21 +196,21 @@ export function DishEditor({
             </fieldset>
 
             <fieldset>
-              <legend className="text-sm font-medium">Showcase colour</legend>
-              <p className="text-xs text-ink-soft">The placemat behind the plate on the homepage.</p>
+              <legend className="text-sm font-medium">Cor do destaque</legend>
+              <p className="text-xs text-ink-soft">O fundo atrás do prato na página inicial.</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {SWATCHES.map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => set("accent", s)}
-                    aria-label={`Use colour ${s}`}
+                    aria-label={`Usar a cor ${s}`}
                     aria-pressed={draft.accent === s}
                     className={cn("size-8 rounded-full ring-1 ring-ink/10", draft.accent === s && "ring-2 ring-ink ring-offset-2 ring-offset-paper")}
                     style={{ backgroundColor: s }}
                   />
                 ))}
-                <label className="relative size-8 cursor-pointer overflow-hidden rounded-full ring-1 ring-ink/15" title="Custom colour">
+                <label className="relative size-8 cursor-pointer overflow-hidden rounded-full ring-1 ring-ink/15" title="Cor personalizada">
                   <input type="color" value={draft.accent} onChange={(e) => set("accent", e.target.value)} className="absolute -inset-2 size-12 cursor-pointer" />
                 </label>
                 {draft.imageUrl ? (
@@ -215,19 +222,36 @@ export function DishEditor({
                     }}
                     className="h-8 rounded-full px-3 text-xs font-medium ring-1 ring-ink/15 hover:bg-ink/5"
                   >
-                    Match photo
+                    Cor da foto
                   </button>
                 ) : null}
               </div>
             </fieldset>
 
             <div className="divide-y divide-line rounded-2xl bg-bone px-4">
-              <Toggle label="Available" hint="Turn off when it sells out. It stays on the menu, marked sold out." checked={draft.available} onChange={(v) => set("available", v)} />
-              <Toggle label="Show in the homepage showcase" hint="The large animated plates near the top of the site." checked={draft.inShowcase} onChange={(v) => set("inShowcase", v)} />
-              <Toggle label="Featured" hint="Can appear as the chef's pick in the hero." checked={draft.featured} onChange={(v) => set("featured", v)} />
+              <Toggle label="Disponível" hint="Desligue quando acabar. Continua no cardápio, marcado como esgotado." checked={draft.available} onChange={(v) => set("available", v)} />
+              <Toggle label="Mostrar em destaque" hint="Os pratos grandes e animados no topo do site." checked={draft.inShowcase} onChange={(v) => set("inShowcase", v)} />
+              <Toggle label="Escolha do chef" hint="Pode aparecer como recomendação na primeira tela." checked={draft.featured} onChange={(v) => set("featured", v)} />
             </div>
 
-            <Text label="Photo description" hint="For screen readers, e.g. “Sea bass on black lentils with a soft egg”" value={draft.imageAlt} onChange={(v) => set("imageAlt", v)} />
+            <Text label="Descrição da foto" hint="Para leitores de tela. Ex.: “Robalo sobre lentilhas negras com ovo mole”" value={draft.imageAlt} onChange={(v) => set("imageAlt", v)} />
+
+            <TranslationFields<DishText> value={draft.translations} onChange={(v) => set("translations", v)}>
+              {(text, patch, lang, language) => (
+                <>
+                  <Text label={`Nome (${language})`} value={text.name ?? ""} onChange={(v) => patch({ name: v })} />
+                  <Text label={`Linha curta (${language})`} value={text.tagline ?? ""} onChange={(v) => patch({ tagline: v })} />
+                  <Text label={`Descrição (${language})`} value={text.description ?? ""} onChange={(v) => patch({ description: v })} multiline />
+                  <Text
+                    label={`Ingredientes (${language})`}
+                    hint="Separe por vírgulas."
+                    value={(text.ingredients ?? []).join(",")}
+                    onChange={(v) => patch({ ingredients: v ? v.split(",") : [] })}
+                  />
+                  <Text label={`Descrição da foto (${language})`} value={text.imageAlt ?? ""} onChange={(v) => patch({ imageAlt: v })} />
+                </>
+              )}
+            </TranslationFields>
           </div>
 
           <div className="flex items-center gap-2 border-t border-line px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-7">
@@ -235,22 +259,22 @@ export function DishEditor({
               <button
                 type="button"
                 onClick={async () => {
-                  if (!confirm(`Delete ${dish.name}? This can't be undone. To hide it for tonight, mark it unavailable instead.`)) return
+                  if (!confirm(`Excluir ${dish.name}? Não dá para desfazer. Para esconder só hoje, marque como indisponível.`)) return
                   const res = await deleteDish(dish.id)
                   if (res.ok) onOpenChange(false)
                 }}
                 className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-destructive hover:bg-destructive/8"
               >
                 <Trash2 className="size-4" />
-                Delete
+                Excluir
               </button>
             ) : null}
             <button type="button" onClick={() => onOpenChange(false)} className="ml-auto h-11 rounded-full px-4 text-sm font-medium">
-              Cancel
+              Cancelar
             </button>
             <button type="submit" disabled={saving} className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-6 text-sm font-medium text-paper disabled:opacity-60">
               {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-              {dish ? "Save dish" : "Add dish"}
+              {dish ? "Salvar prato" : "Adicionar prato"}
             </button>
           </div>
         </form>
@@ -277,7 +301,7 @@ export function Text({
   multiline?: boolean
   required?: boolean
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
-  const id = `t-${label.replace(/\W+/g, "-").toLowerCase()}`
+  const id = useId()
   const cls = cn(
     "mt-1.5 w-full rounded-xl bg-bone px-3.5 text-[0.9375rem] ring-1 ring-ink/12 focus:ring-2 focus:ring-ink focus:outline-none",
     error && "ring-2 ring-destructive",

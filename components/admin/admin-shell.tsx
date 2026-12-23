@@ -9,10 +9,10 @@ import { useAdmin } from "./admin-provider"
 import { cn } from "@/lib/utils"
 
 const NAV = [
-  { href: "/admin", label: "Overview", icon: LayoutGrid },
-  { href: "/admin/orders", label: "Orders", icon: ReceiptText },
-  { href: "/admin/menu", label: "Menu", icon: UtensilsCrossed },
-  { href: "/admin/settings", label: "Settings", icon: Settings2 },
+  { href: "/admin", label: "Início", icon: LayoutGrid },
+  { href: "/admin/orders", label: "Pedidos", icon: ReceiptText },
+  { href: "/admin/menu", label: "Cardápio", icon: UtensilsCrossed },
+  { href: "/admin/settings", label: "Ajustes", icon: Settings2 },
 ]
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -26,10 +26,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Sidebar */}
       <aside className="sticky top-0 hidden h-svh flex-col border-r border-line bg-paper px-4 py-5 lg:flex">
         <Link href="/admin" className="px-2">
-          <span className="font-display text-2xl italic">{data?.settings.name ?? "Restaurant"}</span>
-          <span className="eyebrow mt-1 block text-ink-soft">Kitchen dashboard</span>
+          <span className="font-display text-2xl italic">{data?.settings.name ?? "Restaurante"}</span>
+          <span className="eyebrow mt-1 block text-ink-soft">Painel da cozinha</span>
         </Link>
-        <nav aria-label="Dashboard" className="mt-8 flex flex-col gap-1">
+        <nav aria-label="Painel" className="mt-8 flex flex-col gap-1">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -53,25 +53,25 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
           <a href="/" target="_blank" className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-ink-soft hover:bg-ink/5 hover:text-ink">
             <ExternalLink className="size-4" />
-            View website
+            Ver o site
           </a>
           {mode === "live" ? (
             <form action={signOut}>
               <button type="submit" className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm text-ink-soft hover:bg-ink/5 hover:text-ink">
                 <LogOut className="size-4" />
-                Sign out
+                Sair
               </button>
             </form>
           ) : (
             <button
               type="button"
               onClick={() => {
-                if (confirm("Reset the demo? Your demo edits and demo orders in this browser will be removed.")) void resetDemo()
+                if (confirm("Zerar a demonstração? Suas edições e pedidos de teste neste navegador serão apagados.")) void resetDemo()
               }}
               className="flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-ink-soft hover:bg-ink/5 hover:text-ink"
             >
               <RotateCcw className="size-4" />
-              Reset demo data
+              Zerar a demonstração
             </button>
           )}
         </div>
@@ -80,30 +80,30 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <div className="min-w-0 pb-24 lg:pb-0">
         {mode === "demo" ? (
           <div className="border-b border-ink/10 bg-ink px-4 py-2.5 text-center text-[0.8125rem] text-paper sm:px-8">
-            <strong className="font-semibold">Demo dashboard.</strong> Changes and orders are saved in this browser only — they
-            update the demo website here, but nothing reaches a real restaurant.
+            <strong className="font-semibold">Painel de demonstração.</strong> Mudanças e pedidos ficam salvos só neste navegador:
+            atualizam o site de demonstração aqui, mas nada chega a um restaurante de verdade.
             <button
               type="button"
               onClick={() => {
-                if (confirm("Reset the demo? Your demo edits and demo orders in this browser will be removed.")) void resetDemo()
+                if (confirm("Zerar a demonstração? Suas edições e pedidos de teste neste navegador serão apagados.")) void resetDemo()
               }}
               className="ml-2 font-medium underline underline-offset-2 lg:hidden"
             >
-              Reset
+              Zerar
             </button>
           </div>
         ) : null}
 
         {/* Mobile top bar */}
         <div className="flex h-14 items-center justify-between border-b border-line bg-paper px-4 lg:hidden">
-          <span className="font-display text-xl italic">{data?.settings.name ?? "Dashboard"}</span>
+          <span className="font-display text-xl italic">{data?.settings.name ?? "Painel"}</span>
           <div className="flex items-center gap-1">
-            <a href="/" target="_blank" className="grid size-10 place-items-center rounded-full text-ink-soft" aria-label="View website">
+            <a href="/" target="_blank" className="grid size-10 place-items-center rounded-full text-ink-soft" aria-label="Ver o site">
               <ExternalLink className="size-4" />
             </a>
             {mode === "live" ? (
               <form action={signOut}>
-                <button type="submit" className="grid size-10 place-items-center rounded-full text-ink-soft" aria-label="Sign out">
+                <button type="submit" className="grid size-10 place-items-center rounded-full text-ink-soft" aria-label="Sair">
                   <LogOut className="size-4" />
                 </button>
               </form>
@@ -118,7 +118,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       {/* Mobile tab bar */}
       <nav
-        aria-label="Dashboard"
+        aria-label="Painel"
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         {NAV.map((n) => (
@@ -150,7 +150,7 @@ function AdminLoading() {
   return (
     <div className="grid min-h-[50svh] place-items-center text-ink-soft" role="status">
       <Loader2 className="size-6 animate-spin" />
-      <span className="sr-only">Loading dashboard</span>
+      <span className="sr-only">Carregando o painel</span>
     </div>
   )
 }
@@ -170,10 +170,10 @@ function AdminReady({ children }: { children: ReactNode }) {
   if (state.status === "error") {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
-        <p className="font-display text-2xl">The dashboard couldn&apos;t load</p>
+        <p className="font-display text-2xl">Não foi possível carregar o painel</p>
         <p className="mt-2 text-sm text-ink-soft">{state.message}</p>
         <button type="button" onClick={() => void reload()} className="mt-6 h-11 rounded-full bg-ink px-5 text-sm font-medium text-paper">
-          Try again
+          Tentar de novo
         </button>
       </div>
     )

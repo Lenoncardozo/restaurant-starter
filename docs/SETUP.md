@@ -65,7 +65,7 @@ A project whose history already lists `0001` is up to date, and nothing is appli
 
 If the CLI can't reach your project, the same setup works by hand:
 
-1. In **SQL Editor**, paste and run the whole of `supabase/migrations/0001_init.sql`.
+1. In **SQL Editor**, paste and run the whole of `supabase/migrations/0001_init.sql`, then of `supabase/migrations/0002_translations.sql`.
 2. In **Authentication → Users**, click **Add user → Create new user**, enter your email and a strong password, and leave **Auto Confirm User** ticked.
 3. Make that user the owner in the **SQL Editor**:
 

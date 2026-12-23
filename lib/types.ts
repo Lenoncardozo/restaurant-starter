@@ -25,12 +25,31 @@ export const ALLERGENS = [
 ] as const
 export type Allergen = (typeof ALLERGENS)[number]
 
+/** Languages the owner can translate content into. Portuguese is the base text. */
+export type ContentLang = "en" | "es"
+export type Translations<T> = Partial<Record<ContentLang, Partial<T>>>
+
+export type CategoryText = { name: string; note: string }
+export type DishText = { name: string; tagline: string; description: string; imageAlt: string; ingredients: string[] }
+export type StoryStat = { value: string; label: string }
+export type SettingsText = {
+  tagline: string
+  description: string
+  heroTitle: string
+  heroIntro: string
+  storyTitle: string
+  storyBody: string
+  storyStats: StoryStat[]
+  deliveryNote: string
+}
+
 export type Category = {
   id: string
   name: string
   /** Short line shown under the category heading, e.g. "Until noon". */
   note: string
   position: number
+  translations?: Translations<CategoryText>
 }
 
 export type Dish = {
@@ -53,6 +72,7 @@ export type Dish = {
   featured: boolean
   inShowcase: boolean
   position: number
+  translations?: Translations<DishText>
 }
 
 export type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"
@@ -98,6 +118,9 @@ export type Settings = {
   instagramUrl: string
   /** Default accent for the site chrome (buttons, highlights). */
   brandAccent: string
+  /** Short highlights under the story, e.g. { value: "3", label: "fornecedores" }. Empty hides them. */
+  storyStats: StoryStat[]
+  translations?: Translations<SettingsText>
 }
 
 export const ORDER_STATUSES = ["new", "accepted", "preparing", "ready", "completed", "cancelled"] as const

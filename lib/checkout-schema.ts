@@ -16,11 +16,11 @@ export const cartLineSchema = z.object({
  */
 export const checkoutSchema = z
   .object({
-    items: z.array(cartLineSchema).min(1, "Your order is empty").max(MAX_LINES),
+    items: z.array(cartLineSchema).min(1, "items_empty").max(MAX_LINES),
     fulfillment: z.enum(["pickup", "delivery"]),
-    customerName: trimmed(80).min(2, "Please enter your name"),
-    phone: trimmed(32).regex(/^[+()\d\s-]{6,}$/, "Please enter a phone number we can call"),
-    email: z.union([z.literal(""), z.string().trim().max(120).email("That email doesn't look right")]),
+    customerName: trimmed(80).min(2, "name"),
+    phone: trimmed(32).regex(/^[+()\d\s-]{6,}$/, "phone"),
+    email: z.union([z.literal(""), z.string().trim().max(120).email("email")]),
     address: trimmed(240),
     notes: trimmed(500),
     requestedTime: z.union([z.literal(""), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]),
@@ -38,13 +38,13 @@ export const checkoutSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.fulfillment === "delivery" && v.address.length < 6) {
-      ctx.addIssue({ code: "custom", path: ["address"], message: "Please enter a delivery address" })
+      ctx.addIssue({ code: "custom", path: ["address"], message: "address" })
     }
   })
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>
 
-/** Flatten zod issues into { field: message } for the form. */
+/** Flatten zod issues into { field: message key } for the form. The page translates the keys. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {}
   for (const issue of error.issues) {

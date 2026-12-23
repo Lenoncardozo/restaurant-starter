@@ -6,10 +6,23 @@ import { checkoutSchema, fieldErrors } from "@/lib/checkout-schema"
 import { clientAddress, rateLimitKey, trustedProxyHops } from "@/lib/client-ip"
 import { IS_LIVE } from "@/lib/env"
 import { checkOrderTime } from "@/lib/hours"
-import { priceOrder } from "@/lib/pricing"
+import { priceOrder, type PricingError } from "@/lib/pricing"
 import { rateLimit } from "@/lib/rate-limit"
 import { readCatalogFresh } from "@/lib/data/catalog"
 import type { OrderItem, StorefrontData } from "@/lib/types"
+
+export type OrderErrorCode =
+  | PricingError["code"]
+  | "demo_mode"
+  | "check_fields"
+  | "not_placed"
+  | "closed"
+  | "preorder"
+  | "time_gone"
+  | "prices_changed"
+  | "server"
+  | "too_many"
+  | "busy"
 
 export type PlaceOrderResult =
   | {
@@ -23,7 +36,9 @@ export type PlaceOrderResult =
     }
   | {
       ok: false
-      message: string
+      /** A key the page translates into the visitor's language. */
+      code: OrderErrorCode
+      dishName?: string
       fields?: Record<string, string>
       dishIds?: string[]
       /** The menu or settings changed: the current public menu, for the page to show. */
@@ -45,8 +60,6 @@ const MAX_ATTEMPTS_PER_PROCESS = 20
 const PROXY_HOPS = trustedProxyHops(process.env.TRUSTED_PROXY)
 let warnedNoClientIp = false
 
-const TOO_MANY = "Too many orders from this connection. Please call us instead."
-const BUSY = "We're receiving a lot of orders right now. Please try again in a few minutes or call us."
 
 /**
  * Places a real order. The browser sends dish ids, quantities and contact
@@ -55,19 +68,19 @@ const BUSY = "We're receiving a lot of orders right now. Please try again in a f
  */
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (!IS_LIVE) {
-    return { ok: false, message: "This site is in demo mode, so orders can't be sent to the restaurant." }
+    return { ok: false, code: "demo_mode" }
   }
 
   const parsed = checkoutSchema.safeParse(input)
   if (!parsed.success) {
-    return { ok: false, message: "Please check the highlighted fields.", fields: fieldErrors(parsed.error) }
+    return { ok: false, code: "check_fields", fields: fieldErrors(parsed.error) }
   }
   const data = parsed.data
 
   // Bots: a hidden field humans never fill, and a minimum time on the form.
   // Answer like a failure without saying why.
   if (data.company || !data.startedAt || Date.now() - data.startedAt < MIN_FILL_MS) {
-    return { ok: false, message: "We couldn't place that order. Please try again in a moment." }
+    return { ok: false, code: "not_placed" }
   }
 
   // Only an address appended by a proxy we were told to trust counts. If none
@@ -79,7 +92,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     const salt = process.env.ORDER_IP_SALT || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || ""
     ipHash = createHash("sha256").update(`${salt}:${rateLimitKey(ip)}`).digest("hex").slice(0, 32)
     if (!rateLimit(`order:${ipHash}`, MAX_ATTEMPTS_PER_PROCESS, WINDOW_MINUTES * 60_000)) {
-      return { ok: false, message: TOO_MANY }
+      return { ok: false, code: "too_many" }
     }
   } else if (!warnedNoClientIp) {
     warnedNoClientIp = true
@@ -98,32 +111,32 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const { settings, dishes } = catalog
   const timing = checkOrderTime(settings.hours, new Date(), settings.timezone, data.requestedTime, 10)
   if (timing === "closed") {
-    return { ok: false, latest: catalog, message: "We're closed right now, so we can't take orders. Please check our opening hours." }
+    return { ok: false, latest: catalog, code: "closed" }
   }
   if (timing === "time_required") {
     return {
       ok: false,
       latest: catalog,
-      message: "We're closed right now. Choose a time later today to pre-order.",
-      fields: { requestedTime: "Choose a time later today" },
+      code: "preorder",
+      fields: { requestedTime: "choose_time" },
     }
   }
   if (timing === "time_invalid") {
     return {
       ok: false,
       latest: catalog,
-      message: "That time isn't available any more.",
-      fields: { requestedTime: "Please choose another time" },
+      code: "time_gone",
+      fields: { requestedTime: "choose_other_time" },
     }
   }
 
   const priced = priceOrder(dishes, settings, data.items, data.fulfillment)
-  if (!priced.ok) return { ok: false, latest: catalog, message: priced.message, dishIds: priced.dishIds }
+  if (!priced.ok) return { ok: false, latest: catalog, code: priced.code, dishName: priced.dishName, dishIds: priced.dishIds }
   if (data.expectedTotalCents !== undefined && data.expectedTotalCents !== priced.totalCents) {
     return {
       ok: false,
       latest: catalog,
-      message: "Prices have changed since you opened this page. Please check the updated total and place your order again.",
+      code: "prices_changed",
     }
   }
 
@@ -155,14 +168,14 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   })
 
   if (error?.message === "rate_limited") {
-    return { ok: false, message: error.hint === "total" ? BUSY : TOO_MANY }
+    return { ok: false, code: error.hint === "total" ? "busy" : "too_many" }
   }
   const row = (Array.isArray(created) ? created[0] : created) as
     | { order_id: string; order_number: number; duplicate: boolean }
     | undefined
   if (error || !row) {
     console.error("place_order failed", error?.code, error?.message)
-    return { ok: false, message: "Something went wrong on our side. Your order was not placed — please try again or call us." }
+    return { ok: false, code: "server" }
   }
 
   if (row.duplicate) {
