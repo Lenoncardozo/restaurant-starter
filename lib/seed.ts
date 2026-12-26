@@ -40,16 +40,8 @@ export const seedSettings: Settings = {
   heroTitle: "Fogo, sal e o que o mar trouxe hoje.",
   heroIntro:
     "Pratos da estação feitos na lenha, do primeiro café ao último pedido. Coma no balcão ou leve para casa.",
-  storyTitle: "Um fogo, um balcão, um cardápio bem curto.",
-  storyBody:
-    "O Sorrel começou como uma janelinha que vendia ovos e torradas no mercado de peixe às seis da manhã. A janela virou balcão, o balcão ganhou um forno a lenha e o cardápio nunca passou de uma página.\n\nCompramos toda semana dos mesmos três barcos, duas fazendas e um padeiro, e cozinhamos o que está bom no dia. Quando acaba, acabou. O quadro na porta avisa.",
   instagramUrl: "https://instagram.com",
   brandAccent: "#c4532d",
-  storyStats: [
-    { value: "3", label: "barcos fornecedores" },
-    { value: "1", label: "página de cardápio" },
-    { value: "0", label: "freezers" },
-  ],
   translations: {
     en: {
       tagline: "Wood-fire kitchen & counter",
@@ -58,14 +50,6 @@ export const seedSettings: Settings = {
       deliveryNote: "We deliver within 4 km. Pay the rider by card or cash.",
       heroTitle: "Fire, salt and whatever the boats brought in.",
       heroIntro: "Seasonal plates cooked over wood, from first coffee to last orders. Eat at the counter, or take it home.",
-      storyTitle: "One fire, one counter, a very short menu.",
-      storyBody:
-        "Sorrel started as a hatch selling eggs and toast to the fish market at six in the morning. The hatch became a counter, the counter grew a wood oven, and the menu never got longer than one page.\n\nWe buy from the same three boats, two farms and one baker every week, and cook what is good that day. When it runs out, it is gone. The board by the door will tell you.",
-      storyStats: [
-        { value: "3", label: "boats we buy from" },
-        { value: "1", label: "page of menu" },
-        { value: "0", label: "freezers" },
-      ],
     },
     es: {
       tagline: "Cocina a la leña y barra",
@@ -74,14 +58,6 @@ export const seedSettings: Settings = {
       deliveryNote: "Entregamos en un radio de 4 km. Paga al repartidor con tarjeta o efectivo.",
       heroTitle: "Fuego, sal y lo que trajo el mar.",
       heroIntro: "Platos de temporada a la leña, desde el primer café hasta el último pedido. Come en la barra o llévalo a casa.",
-      storyTitle: "Un fuego, una barra, una carta muy corta.",
-      storyBody:
-        "Sorrel empezó como una ventanilla que vendía huevos y tostadas en el mercado de pescado a las seis de la mañana. La ventanilla se volvió barra, la barra ganó un horno de leña y la carta nunca pasó de una página.\n\nCada semana compramos a los mismos tres barcos, dos granjas y un panadero, y cocinamos lo que está bueno ese día. Cuando se acaba, se acabó. La pizarra de la puerta avisa.",
-      storyStats: [
-        { value: "3", label: "barcos proveedores" },
-        { value: "1", label: "página de carta" },
-        { value: "0", label: "congeladores" },
-      ],
     },
   },
 }

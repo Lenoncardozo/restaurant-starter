@@ -15,7 +15,6 @@ import { cn } from "@/lib/utils"
 const LINKS = [
   { href: "/#plates", key: "tonight" },
   { href: "/#menu", key: "menu" },
-  { href: "/#story", key: "story" },
   { href: "/#visit", key: "visit" },
 ] as const
 

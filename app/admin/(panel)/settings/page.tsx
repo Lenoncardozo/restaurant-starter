@@ -9,7 +9,7 @@ import { ImageField } from "@/components/admin/image-field"
 import { sameData, TranslationFields } from "@/components/admin/translation-fields"
 import { DAY_LABELS } from "@/lib/hours"
 import { parsePriceToCents, priceInput } from "@/lib/money"
-import { DAY_KEYS, type Settings, type SettingsText, type StoryStat } from "@/lib/types"
+import { DAY_KEYS, type Settings, type SettingsText } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 type Money = { deliveryFee: string; deliveryMinimum: string }
@@ -145,21 +145,14 @@ function SettingsPage() {
         <Section id="website" title="Site">
           <Text label="Título da página inicial" value={s.heroTitle} onChange={(v) => set("heroTitle", v)} error={errors.heroTitle} />
           <Text label="Introdução da página inicial" value={s.heroIntro} onChange={(v) => set("heroIntro", v)} error={errors.heroIntro} multiline />
-          <Text label="Título da história" value={s.storyTitle} onChange={(v) => set("storyTitle", v)} error={errors.storyTitle} />
-          <Text label="História" hint="Deixe uma linha em branco entre os parágrafos." value={s.storyBody} onChange={(v) => set("storyBody", v)} error={errors.storyBody} multiline />
-          <StatFields legend="Destaques da história (até 3)" value={s.storyStats} onChange={(v) => set("storyStats", v)} />
-          {errors.storyStats ? <p className="text-sm text-destructive">Preencha número e legenda em cada destaque.</p> : null}
           <TranslationFields<SettingsText> value={s.translations} onChange={(v) => set("translations", v)}>
-            {(text, patch, lang, language) => (
+            {(text, patch, _, language) => (
               <>
                 <Text label={`Slogan (${language})`} value={text.tagline ?? ""} onChange={(v) => patch({ tagline: v })} />
                 <Text label={`Descrição curta (${language})`} value={text.description ?? ""} onChange={(v) => patch({ description: v })} multiline />
                 <Text label={`Título da página inicial (${language})`} value={text.heroTitle ?? ""} onChange={(v) => patch({ heroTitle: v })} />
                 <Text label={`Introdução (${language})`} value={text.heroIntro ?? ""} onChange={(v) => patch({ heroIntro: v })} multiline />
-                <Text label={`Título da história (${language})`} value={text.storyTitle ?? ""} onChange={(v) => patch({ storyTitle: v })} />
-                <Text label={`História (${language})`} value={text.storyBody ?? ""} onChange={(v) => patch({ storyBody: v })} multiline />
                 <Text label={`Aviso de entrega (${language})`} value={text.deliveryNote ?? ""} onChange={(v) => patch({ deliveryNote: v })} />
-                <StatFields key={lang} legend={`Destaques (${language})`} value={text.storyStats ?? []} onChange={(v) => patch({ storyStats: v })} />
               </>
             )}
           </TranslationFields>
@@ -205,31 +198,11 @@ function SettingsPage() {
   )
 }
 
-/** Up to three "number + caption" highlights. Removing both fields removes the highlight. */
-function StatFields({ legend, value, onChange }: { legend: string; value: StoryStat[]; onChange: (v: StoryStat[]) => void }) {
-  const set = (i: number, patch: Partial<StoryStat>) => {
-    const next = [0, 1, 2].map((n) => ({ ...(value[n] ?? { value: "", label: "" }), ...(n === i ? patch : {}) }))
-    onChange(next.filter((s) => s.value || s.label))
-  }
-  const id = legend.replace(/\W+/g, "-")
-  return (
-    <fieldset>
-      <legend className="text-sm font-medium">{legend}</legend>
-      {[0, 1, 2].map((i) => (
-        <div key={`${id}-${i}`} className="mt-2 grid grid-cols-[5rem_minmax(0,1fr)] gap-2">
-          <input aria-label={`${legend}: número ${i + 1}`} maxLength={8} value={value[i]?.value ?? ""} onChange={(e) => set(i, { value: e.target.value })} className="h-11 rounded-xl bg-bone px-3 ring-1 ring-ink/12" />
-          <input aria-label={`${legend}: legenda ${i + 1}`} maxLength={40} value={value[i]?.label ?? ""} onChange={(e) => set(i, { label: e.target.value })} className="h-11 rounded-xl bg-bone px-3 ring-1 ring-ink/12" />
-        </div>
-      ))}
-    </fieldset>
-  )
-}
-
 function sectionOf(field: string) {
   if (["name", "tagline", "description", "logoUrl"].includes(field)) return "restaurant"
   if (["hours", "timezone", "currency", "locale"].includes(field)) return "hours"
   if (["orderingEnabled", "pickupEnabled", "deliveryEnabled", "deliveryFeeCents", "deliveryMinimumCents", "prepMinutes", "deliveryNote"].includes(field)) return "ordering"
-  if (["heroTitle", "heroIntro", "storyTitle", "storyBody", "storyStats", "translations", "brandAccent"].includes(field)) return "website"
+  if (["heroTitle", "heroIntro", "translations", "brandAccent"].includes(field)) return "website"
   return "contact"
 }
 

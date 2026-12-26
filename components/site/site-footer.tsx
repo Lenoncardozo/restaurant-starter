@@ -39,7 +39,6 @@ export function SiteFooter() {
           <nav aria-label={t.footer.label} className="flex flex-col gap-2 text-[0.9375rem]">
             <p className="eyebrow text-paper/45">{t.footer.around}</p>
             <Link href="/#menu" className="mt-1 text-paper/85 hover:text-paper">{t.footer.menu}</Link>
-            <Link href="/#story" className="text-paper/85 hover:text-paper">{t.footer.story}</Link>
             <Link href="/#visit" className="text-paper/85 hover:text-paper">{t.footer.hours}</Link>
             {settings.instagramUrl ? (
               <a href={settings.instagramUrl} target="_blank" rel="noreferrer" className="text-paper/85 hover:text-paper">

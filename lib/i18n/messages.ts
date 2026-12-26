@@ -35,7 +35,7 @@ const pt = {
     sulphites: "Sulfitos", lupin: "Tremoço", molluscs: "Moluscos",
   } as Record<Allergen, string>,
   header: {
-    tonight: "Destaques", menu: "Cardápio", story: "História", visit: "Visite",
+    tonight: "Destaques", menu: "Cardápio", visit: "Visite",
     home: "Início", skip: "Ir para o conteúdo", mainNav: "Principal", mobileNav: "Menu do celular",
     openNav: "Abrir menu", closeNav: "Fechar menu", demo: "Demo",
     demoTitle: "Site de demonstração: os pedidos não chegam a um restaurante. Abrir o painel de demonstração.",
@@ -139,7 +139,6 @@ const pt = {
     address: "Informe o endereço de entrega",
     field: "Confira este campo",
   },
-  story: { eyebrow: "Nossa história", counterAlt: "O balcão à noite, com as luzes acesas sobre o bar", diningAlt: "Plantas suspensas sobre as mesas do salão" },
   visit: {
     eyebrow: "Visite e fale conosco", title: "Venha até o balcão, ou deixe que a gente vá até você.", address: "Endereço",
     maps: "Abrir no mapa", hours: "Horários", openNow: "Aberto agora", closedNow: "Fechado agora", today: "Hoje", closed: "Fechado",
@@ -150,7 +149,7 @@ const pt = {
     allergies: "Alergias e grupos grandes", allergiesText: "Ligue antes de pedir e a gente orienta você.",
   },
   footer: {
-    findUs: "Onde estamos", around: "Por aqui", menu: "Cardápio", story: "História", hours: "Horários e endereço",
+    findUs: "Onde estamos", around: "Por aqui", menu: "Cardápio", hours: "Horários e endereço",
     label: "Rodapé", dashboardDemo: "Painel do restaurante (demo)", staff: "Área da equipe",
   },
   notFound: { title: "Essa página não está no cardápio.", home: "Voltar ao início" },
@@ -183,7 +182,7 @@ const en: Messages = {
     sulphites: "Sulphites", lupin: "Lupin", molluscs: "Molluscs",
   },
   header: {
-    tonight: "Highlights", menu: "Menu", story: "Story", visit: "Visit",
+    tonight: "Highlights", menu: "Menu", visit: "Visit",
     home: "Home", skip: "Skip to content", mainNav: "Main", mobileNav: "Mobile menu",
     openNav: "Open navigation", closeNav: "Close navigation", demo: "Demo",
     demoTitle: "Demo site: orders are not sent to a restaurant. Open the demo dashboard.",
@@ -287,7 +286,6 @@ const en: Messages = {
     address: "Please enter a delivery address",
     field: "Please check this field",
   },
-  story: { eyebrow: "Our story", counterAlt: "The counter at night, lamps lit over the bar", diningAlt: "Hanging plants over the dining tables" },
   visit: {
     eyebrow: "Visit & contact", title: "Come to the counter, or let us come to you.", address: "Address",
     maps: "Open in Maps", hours: "Opening hours", openNow: "Open now", closedNow: "Closed now", today: "Today", closed: "Closed",
@@ -298,7 +296,7 @@ const en: Messages = {
     allergies: "Allergies & large groups", allergiesText: "Call us before you order and we'll talk you through it.",
   },
   footer: {
-    findUs: "Find us", around: "Around here", menu: "Menu", story: "Story", hours: "Hours & location",
+    findUs: "Find us", around: "Around here", menu: "Menu", hours: "Hours & location",
     label: "Footer", dashboardDemo: "Restaurant dashboard (demo)", staff: "Staff login",
   },
   notFound: { title: "That page isn't on the menu.", home: "Back to the homepage" },
@@ -329,7 +327,7 @@ const es: Messages = {
     sulphites: "Sulfitos", lupin: "Altramuces", molluscs: "Moluscos",
   },
   header: {
-    tonight: "Destacados", menu: "Carta", story: "Historia", visit: "Visítanos",
+    tonight: "Destacados", menu: "Carta", visit: "Visítanos",
     home: "Inicio", skip: "Ir al contenido", mainNav: "Principal", mobileNav: "Menú móvil",
     openNav: "Abrir menú", closeNav: "Cerrar menú", demo: "Demo",
     demoTitle: "Sitio de demostración: los pedidos no llegan a un restaurante. Abrir el panel de demostración.",
@@ -433,7 +431,6 @@ const es: Messages = {
     address: "Escribe la dirección de entrega",
     field: "Revisa este campo",
   },
-  story: { eyebrow: "Nuestra historia", counterAlt: "La barra de noche, con las lámparas encendidas", diningAlt: "Plantas colgantes sobre las mesas del comedor" },
   visit: {
     eyebrow: "Visítanos y contáctanos", title: "Ven a la barra, o deja que vayamos hasta ti.", address: "Dirección",
     maps: "Abrir en el mapa", hours: "Horario", openNow: "Abierto ahora", closedNow: "Cerrado ahora", today: "Hoy", closed: "Cerrado",
@@ -444,7 +441,7 @@ const es: Messages = {
     allergies: "Alergias y grupos grandes", allergiesText: "Llámanos antes de pedir y te orientamos.",
   },
   footer: {
-    findUs: "Dónde estamos", around: "Por aquí", menu: "Carta", story: "Historia", hours: "Horario y dirección",
+    findUs: "Dónde estamos", around: "Por aquí", menu: "Carta", hours: "Horario y dirección",
     label: "Pie de página", dashboardDemo: "Panel del restaurante (demo)", staff: "Acceso del equipo",
   },
   notFound: { title: "Esa página no está en la carta.", home: "Volver al inicio" },

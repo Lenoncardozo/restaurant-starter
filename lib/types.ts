@@ -31,15 +31,11 @@ export type Translations<T> = Partial<Record<ContentLang, Partial<T>>>
 
 export type CategoryText = { name: string; note: string }
 export type DishText = { name: string; tagline: string; description: string; imageAlt: string; ingredients: string[] }
-export type StoryStat = { value: string; label: string }
 export type SettingsText = {
   tagline: string
   description: string
   heroTitle: string
   heroIntro: string
-  storyTitle: string
-  storyBody: string
-  storyStats: StoryStat[]
   deliveryNote: string
 }
 
@@ -113,13 +109,9 @@ export type Settings = {
   deliveryNote: string
   heroTitle: string
   heroIntro: string
-  storyTitle: string
-  storyBody: string
   instagramUrl: string
   /** Default accent for the site chrome (buttons, highlights). */
   brandAccent: string
-  /** Short highlights under the story, e.g. { value: "3", label: "fornecedores" }. Empty hides them. */
-  storyStats: StoryStat[]
   translations?: Translations<SettingsText>
 }
 

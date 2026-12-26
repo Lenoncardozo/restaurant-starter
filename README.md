@@ -12,7 +12,7 @@ A complete single-restaurant starter by Profit Studio: an editorial storefront w
 
 What's inside:
 
-- **The storefront:** hero, an interactive dish showcase (scroll-driven on desktop, swipe on phones), the full menu with categories, dietary filters and allergens, dish details, story, opening hours and location.
+- **The storefront:** hero, an interactive dish showcase (scroll-driven on desktop, swipe on phones), the full menu with categories, dietary filters and allergens, dish details, opening hours and location.
 - **Ordering:** a cart, pickup or delivery, delivery fee and minimum, "as soon as possible" or a later time, all checked against your opening hours. Prices are always calculated on the server.
 - **The dashboard** at `/admin`: live orders and their status, the menu with photos, prices and sold-out switches, categories, and restaurant settings.
 
@@ -74,11 +74,11 @@ Open your project folder in [Claude Desktop](https://claude.ai/download)'s **Cod
 
 - *"Change the restaurant name to Harbour Kitchen and use a deep green accent colour."*
 - *"Replace the sample dishes with my menu from this list…"*
-- *"Rewrite the story section for a family-run Italian trattoria."*
+- *"Rewrite the homepage headline for a family-run Italian trattoria."*
 
 Push the changes to GitHub and Hostinger redeploys. Useful places to know:
 
-- `lib/seed.ts`: the sample restaurant (name, hours, story, dishes). It is also what **Import sample menu** copies into your database later.
+- `lib/seed.ts`: the sample restaurant (name, hours, dishes). It is also what **Import sample menu** copies into your database later.
 - `app/globals.css`: colours and type tokens
 - `app/layout.tsx`: fonts and page title
 - `public/images/`: dish and interior photos (square, top-down dish photos look best)

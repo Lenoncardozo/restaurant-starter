@@ -12,7 +12,6 @@ const imageUrl = z
 
 const day = z.object({ closed: z.boolean(), open: hhmm, close: hhmm })
 
-const stats = z.array(z.object({ value: text(8).min(1), label: text(40).min(1) })).max(3)
 const langs = <T extends z.ZodRawShape>(shape: T) => {
   const one = z.object(shape).partial()
   return z.object({ en: one.optional(), es: one.optional() })
@@ -22,9 +21,6 @@ const settingsText = langs({
   description: text(400),
   heroTitle: text(120),
   heroIntro: text(300),
-  storyTitle: text(120),
-  storyBody: text(2000),
-  storyStats: stats,
   deliveryNote: text(240),
 })
 const dishText = langs({
@@ -67,11 +63,8 @@ export const settingsSchema = z.object({
   deliveryNote: text(240),
   heroTitle: text(120).min(1),
   heroIntro: text(300),
-  storyTitle: text(120),
-  storyBody: text(2000),
   instagramUrl: z.union([z.literal(""), z.string().trim().url().max(300)]),
   brandAccent: hex,
-  storyStats: stats,
   translations: settingsText.optional(),
 })
 
