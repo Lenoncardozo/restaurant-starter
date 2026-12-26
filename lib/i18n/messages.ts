@@ -45,7 +45,7 @@ const pt = {
   hero: {
     startOrder: "Fazer pedido", seeMenu: "Ver o cardápio", plates: "Pratos de hoje", today: "Hoje", findUs: "Onde estamos",
     order: "Pedido", pickup: "Retirada", delivery: "Entrega", and: " e ", paused: "Pausado no site",
-    view: (name: string) => `${name}. Ver prato`, chefsPick: "Escolha do chef",
+    view: (name: string) => `${name}. Ver prato`, chefsPick: "Escolha do chef", pause: "Pausar", play: "Continuar",
   },
   showcase: {
     heading: "Pratos de hoje", eyebrow: "Saindo da cozinha hoje", dishes: "Pratos", choose: "Escolha um prato",
@@ -57,7 +57,7 @@ const pt = {
     add: "Adicionar ao pedido", paused: "Pedidos online pausados", soldOut: "Esgotado hoje", details: "Ingredientes e alérgenos",
   },
   menu: {
-    eyebrow: "Cardápio completo", title: "Uma página, feito na hora",
+    eyebrow: "Cardápio completo", title: "Feito na hora",
     orderFor: (pickup: boolean, delivery: boolean) =>
       `Peça para ${[pickup && "retirada", delivery && "entrega"].filter(Boolean).join(" ou ")}. Pague na retirada${delivery ? " ou na entrega" : ""}.`,
     paused: "Os pedidos online estão pausados. O cardápio fica aqui para você planejar sua visita.",
@@ -193,7 +193,7 @@ const en: Messages = {
   hero: {
     startOrder: "Start an order", seeMenu: "See the menu", plates: "Today's plates", today: "Today", findUs: "Find us",
     order: "Order", pickup: "Pickup", delivery: "Delivery", and: " & ", paused: "Paused online",
-    view: (name) => `${name}. View dish`, chefsPick: "Chef's pick",
+    view: (name) => `${name}. View dish`, chefsPick: "Chef's pick", pause: "Pause", play: "Play",
   },
   showcase: {
     heading: "Today's plates", eyebrow: "On the pass today", dishes: "Dishes", choose: "Choose a dish",
@@ -205,7 +205,7 @@ const en: Messages = {
     add: "Add to order", paused: "Online ordering paused", soldOut: "Sold out today", details: "Ingredients & allergens",
   },
   menu: {
-    eyebrow: "The full menu", title: "One page, cooked to order",
+    eyebrow: "The full menu", title: "Cooked to order",
     orderFor: (pickup, delivery) =>
       `Order for ${[pickup && "pickup", delivery && "delivery"].filter(Boolean).join(" or ")}. Pay when you collect${delivery ? " or on delivery" : ""}.`,
     paused: "Online ordering is paused right now. The menu is here so you can plan your visit.",
@@ -339,7 +339,7 @@ const es: Messages = {
   hero: {
     startOrder: "Hacer un pedido", seeMenu: "Ver la carta", plates: "Platos de hoy", today: "Hoy", findUs: "Dónde estamos",
     order: "Pedido", pickup: "Recogida", delivery: "Entrega", and: " y ", paused: "Pausado en línea",
-    view: (name) => `${name}. Ver plato`, chefsPick: "Recomendación del chef",
+    view: (name) => `${name}. Ver plato`, chefsPick: "Recomendación del chef", pause: "Pausar", play: "Seguir",
   },
   showcase: {
     heading: "Platos de hoy", eyebrow: "Saliendo de la cocina hoy", dishes: "Platos", choose: "Elige un plato",
@@ -351,7 +351,7 @@ const es: Messages = {
     add: "Añadir al pedido", paused: "Pedidos en línea pausados", soldOut: "Agotado hoy", details: "Ingredientes y alérgenos",
   },
   menu: {
-    eyebrow: "Carta completa", title: "Una página, hecho al momento",
+    eyebrow: "Carta completa", title: "Hecho al momento",
     orderFor: (pickup, delivery) =>
       `Pide para ${[pickup && "recoger", delivery && "entrega a domicilio"].filter(Boolean).join(" o ")}. Paga al recoger${delivery ? " o en la entrega" : ""}.`,
     paused: "Los pedidos en línea están pausados. La carta queda aquí para que planees tu visita.",

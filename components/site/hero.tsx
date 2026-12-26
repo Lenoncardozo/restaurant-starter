@@ -6,6 +6,7 @@ import { useStore } from "@/components/providers/store-provider"
 import { useDishDialog } from "@/components/providers/dish-dialog-provider"
 import { formatPrice } from "@/lib/money"
 import { DishImage } from "./dish-image"
+import { HeroMobile } from "./hero-mobile"
 import { OpenStatus } from "./open-status"
 
 export function Hero() {
@@ -20,7 +21,10 @@ export function Hero() {
   const fulfillment = [settings.pickupEnabled && t.hero.pickup, settings.deliveryEnabled && t.hero.delivery].filter(Boolean)
 
   return (
-    <section className="grain relative overflow-hidden pt-16">
+    <>
+    <HeroMobile />
+    {/* Tablet and desktop. */}
+    <section className="grain relative overflow-hidden pt-16 max-md:hidden">
       <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 pt-10 pb-6 sm:px-8 md:pt-16 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:px-12 lg:pt-6 lg:pb-16">
         <div className="relative z-10 max-w-2xl">
           <p className="eyebrow text-ink-soft">
@@ -84,7 +88,7 @@ export function Hero() {
                 <DishImage
                   src={lead.imageUrl}
                   alt={lead.imageAlt}
-                  sizes="(min-width: 1024px) 46rem, 90vw"
+                  sizes="(min-width: 1024px) 46rem, (min-width: 768px) 90vw, 1px"
                   priority
                   className="size-full motion-safe:animate-plate-spin"
                 />
@@ -119,5 +123,6 @@ export function Hero() {
         ) : null}
       </div>
     </section>
+    </>
   )
 }

@@ -8,12 +8,15 @@ export function DishImage({
   sizes,
   className,
   priority,
+  eager,
 }: {
   src: string | null
   alt: string
   sizes: string
   className?: string
   priority?: boolean
+  /** Load right away without raising the download priority. */
+  eager?: boolean
 }) {
   return (
     <div className={cn("plate relative aspect-square bg-paper", className)}>
@@ -23,7 +26,7 @@ export function DishImage({
           alt={alt}
           fill
           sizes={sizes}
-          loading={priority ? "eager" : undefined}
+          loading={priority || eager ? "eager" : undefined}
           fetchPriority={priority ? "high" : undefined}
           unoptimized={src.startsWith("data:")}
           className="object-cover"
