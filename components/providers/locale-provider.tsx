@@ -40,6 +40,12 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event(EVENT))
   }, [])
 
+  // A link can open the site in one language: /?lang=es. The visitor can still switch with the flags.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("lang")
+    if (isLocale(asked)) setLocale(asked)
+  }, [setLocale])
+
   useEffect(() => {
     document.documentElement.lang = LANG_TAGS[locale]
   }, [locale])
